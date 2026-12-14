@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>nninyong</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: Pretendard, sans-serif;
+      background: #f4f4f2;
+      color: #111;
+    }
+    section {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 0 24px;
+    }
+    h1 { font-size: clamp(40px, 8vw, 96px); font-weight: 700; letter-spacing: -0.03em; }
+    p  { margin-top: 16px; font-size: clamp(16px, 2vw, 20px); color: #666; }
+    .dark { background: #111; color: #f4f4f2; }
+    .dark p { color: #aaa; }
+
+    /* 스크롤하면 스르륵 나타나는 효과 */
+    .fi { opacity: 0; transform: translateY(40px); transition: opacity 0.9s ease, transform 0.9s ease; }
+    .fi.vis { opacity: 1; transform: none; }
+  </style>
+</head>
+<body>
+
+  <section>
+    <h1 class="fi">Hello, I'm Minyong</h1>
+    <p class="fi">사이트가 잘 올라갔어요! 아래로 스크롤해 보세요 ↓</p>
+  </section>
+
+  <section class="dark">
+    <h1 class="fi">Designer</h1>
+    <p class="fi">이 문장은 화면에 들어올 때 나타나요</p>
+  </section>
+
+  <section>
+    <h1 class="fi">Coming soon</h1>
+    <p class="fi">포트폴리오를 준비 중입니다</p>
+  </section>
+
+  <script>
+    // 요소가 화면에 들어오면 'vis' 클래스를 붙여서 나타나게 함
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis'); });
+    }, { threshold: 0.2 });
+    document.querySelectorAll('.fi').forEach(el => io.observe(el));
+  </script>
+
+</body>
+</html>
