@@ -276,9 +276,13 @@
     .work-page {
       --colw: clamp(280px, 22.5vw, 360px);          /* 왼쪽 목록 폭 (1440에서 약 323px) */
       display: grid; grid-template-columns: var(--colw) 1fr; gap: 30px;
-      padding: calc(var(--header-h) + 30px) var(--pad) 120px;
-      align-items: start;
+      padding: calc(var(--header-h) + 30px) var(--pad) 0;
+      height: 100vh; height: 100svh;               /* 화면 높이에 고정 → 왼쪽·오른쪽이 각자 스크롤 */
     }
+    body.split { overflow: hidden; }               /* PC에선 페이지 전체는 스크롤 안 함 */
+    body.split .footer { display: none; }
+    .w-list, .w-view { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding-bottom: 30px; }
+    .w-list::-webkit-scrollbar, .w-view::-webkit-scrollbar { display: none; }
     .w-list { border-top: 0; }
     .w-item {
       position: relative; display: block; height: 73px;
@@ -309,17 +313,21 @@
     }
     .w-item.on .w-over { opacity: 1; }
 
-    .w-view {
-      position: sticky; top: calc(var(--header-h) + 30px);   /* 스크롤해도 오른쪽에 고정 */
-      height: calc((100vh - var(--header-h)) * 0.82);
+    .w-view { border-radius: 8px; }
+    /* 오른쪽: 선택한 프로젝트의 이미지들 (아래로 더 추가하면 오른쪽만 스크롤돼요) */
+    .w-view .shot { display: none; flex-direction: column; gap: 12px; }
+    .w-view .shot.on { display: flex; animation: shotIn .6s ease both; }
+    @keyframes shotIn { from { opacity: 0; } }
+    .w-view .shot .box {
+      flex: none; height: calc((100vh - var(--header-h)) * 0.82);
       height: calc((100svh - var(--header-h)) * 0.82);
       border-radius: 8px; overflow: hidden; background: var(--card);
     }
-    .w-view .shot { position: absolute; inset: 0; opacity: 0; transition: opacity .6s ease; }
-    .w-view .shot.on { opacity: 1; }
+    .w-view .shot > img { width: 100%; height: auto; border-radius: 8px; }   /* 추가 이미지는 원래 비율대로 */
 
     @media (max-width: 768px) {
-      .work-page { grid-template-columns: 1fr; padding-top: calc(var(--header-h) + 20px); --colw: calc(100vw - 2 * var(--pad)); }
+      .work-page { grid-template-columns: 1fr; padding: calc(var(--header-h) + 20px) var(--pad) 80px; height: auto; --colw: calc(100vw - 2 * var(--pad)); }
+      .w-list { height: auto; overflow: visible; }
       .w-view { display: none; }                   /* 모바일은 목록만 (탭하면 펼쳐짐) */
       .w-item { height: 64px; }
       .w-text h3, .w-over { font-size: 17px; }
@@ -334,7 +342,7 @@
     @media (max-width: 768px) { .page { padding-top: calc(var(--header-h) + 48px); } .page-sub { font-size: 14px; } }
   </style>
 </head>
-<body>
+<body class="split">
 
 <!-- ═════════ 상단 바 ═════════ -->
 <header class="header">
@@ -404,14 +412,29 @@
   </nav>
   <div class="w-view" id="wView" aria-hidden="true">
     <div class="shot on"><img src="/images/work/project-1.jpg" alt="" onerror="this.onerror=()=>this.remove();this.src='/images/gallery-1.jpg'"></div>
-    <div class="shot"><img src="/images/work/project-2.jpg" alt="" onerror="this.remove()"></div>
+    <div class="shot">
+      <div class="box"><img src="/images/work/project-2.jpg" alt="" onerror="this.remove()"></div>
+      <!-- 이 프로젝트 이미지를 더 보여주려면 여기에 <img src="/images/work/파일이름.jpg" alt=""> 를 추가 -->
+    </div>
     <div class="shot"><img src="/images/work/project-3.jpg" alt="" onerror="this.onerror=()=>this.remove();this.src='/images/gallery-3.jpg'"></div>
-    <div class="shot"><img src="/images/work/project-4.jpg" alt="" onerror="this.remove()"></div>
+    <div class="shot">
+      <div class="box"><img src="/images/work/project-4.jpg" alt="" onerror="this.remove()"></div>
+      <!-- 이 프로젝트 이미지를 더 보여주려면 여기에 <img src="/images/work/파일이름.jpg" alt=""> 를 추가 -->
+    </div>
     <div class="shot"><img src="/images/work/project-5.jpg" alt="" onerror="this.onerror=()=>this.remove();this.src='/images/gallery-4.jpg'"></div>
     <div class="shot"><img src="/images/work/project-6.jpg" alt="" onerror="this.onerror=()=>this.remove();this.src='/images/gallery-2.jpg'"></div>
-    <div class="shot"><img src="/images/work/project-7.jpg" alt="" onerror="this.remove()"></div>
-    <div class="shot"><img src="/images/work/project-8.jpg" alt="" onerror="this.remove()"></div>
-    <div class="shot"><img src="/images/work/project-9.jpg" alt="" onerror="this.remove()"></div>
+    <div class="shot">
+      <div class="box"><img src="/images/work/project-7.jpg" alt="" onerror="this.remove()"></div>
+      <!-- 이 프로젝트 이미지를 더 보여주려면 여기에 <img src="/images/work/파일이름.jpg" alt=""> 를 추가 -->
+    </div>
+    <div class="shot">
+      <div class="box"><img src="/images/work/project-8.jpg" alt="" onerror="this.remove()"></div>
+      <!-- 이 프로젝트 이미지를 더 보여주려면 여기에 <img src="/images/work/파일이름.jpg" alt=""> 를 추가 -->
+    </div>
+    <div class="shot">
+      <div class="box"><img src="/images/work/project-9.jpg" alt="" onerror="this.remove()"></div>
+      <!-- 이 프로젝트 이미지를 더 보여주려면 여기에 <img src="/images/work/파일이름.jpg" alt=""> 를 추가 -->
+    </div>
     <div class="shot"><img src="/images/work/project-10.jpg" alt="" onerror="this.onerror=()=>this.remove();this.src='/images/gallery-5.jpg'"></div>
   </div>
 </main>
@@ -451,10 +474,18 @@
   function select(i) {
     items.forEach((el, k) => el.classList.toggle('on', k === i));
     shots.forEach((el, k) => el.classList.toggle('on', k === i));
+    document.getElementById('wView').scrollTop = 0;   // 프로젝트를 바꾸면 오른쪽은 맨 위부터
   }
+  /* 모바일에선 페이지 전체 스크롤 + 푸터 보이기 */
+  const mq = matchMedia('(max-width: 768px)');
+  const applySplit = () => document.body.classList.toggle('split', !mq.matches);
+  applySplit(); mq.addEventListener('change', applySplit);
   const canHover = matchMedia('(hover: hover)').matches;
+  /* 목록을 스크롤하는 동안엔 마우스 아래로 지나가는 항목이 펼쳐지지 않게 */
+  let scrolling = false, st;
+  document.getElementById('wList').addEventListener('scroll', () => { scrolling = true; clearTimeout(st); st = setTimeout(() => scrolling = false, 180); }, { passive: true });
   items.forEach((el, i) => {
-    if (canHover) el.addEventListener('mouseenter', () => select(i));
+    if (canHover) el.addEventListener('mouseenter', () => { if (!scrolling) select(i); });
     el.addEventListener('click', e => {
       if (!el.classList.contains('on')) { e.preventDefault(); select(i); }   // 접힌 걸 누르면 먼저 펼치기
       else if (el.getAttribute('href') === '#') e.preventDefault();          // 상세 페이지 연결 전엔 이동 안 함
