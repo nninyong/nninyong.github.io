@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About — Minyong Shin</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+  <script>
+    /* 저장된 테마를 화면 그리기 전에 적용 (깜빡임 방지) */
+    try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+  <style>
+    /* ───────── 1. 컬러·폰트·여백 (여기만 바꾸면 전체가 바뀜) ───────── */
+    :root {
+      --bg: #ffffff;
+      --text: #111111;
+      --sub: #6b6b6b;
+      --card: #d9d9d9;                       /* 이미지 없을 때 회색 상자 */
+      --footer: #fafafa;
+      --line: #dedede;                       /* 갤러리 세로선 */
+      --label: #4a4a4a;                      /* 갤러리 이름 글자 */
+      --glass: rgba(250, 250, 250, 0.6);     /* 상단 바 유리 색 */
+      --glass-line: rgba(0, 0, 0, 0.06);
+      --menu-bg: #ffffff;                    /* 모바일 메뉴 배경 */
+      --toggle-bg: #e2e2e2;
+      --toggle-knob: #ffffff;
+      --header-pad: 50px;                    /* 상단 바 좌우 여백 */
+      --pad: 30px;                           /* 본문·푸터 좌우 여백 */
+      --header-h: 60px;
+      --font: -apple-system, "SF Pro Display", "Helvetica Neue", Pretendard, sans-serif;
+    }
+    [data-theme="dark"] {
+      --bg: #0a0a0a;
+      --text: #f2f2f2;
+      --sub: #9a9a9a;
+      --card: #1f1f1f;
+      --footer: #141414;
+      --line: #2a2a2a;
+      --label: #b5b5b5;
+      --glass: rgba(20, 20, 20, 0.55);
+      --glass-line: rgba(255, 255, 255, 0.08);
+      --menu-bg: #0a0a0a;
+      --toggle-bg: #f2f2f2;
+      --toggle-knob: #0a0a0a;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: var(--font); letter-spacing: -0.02em;
+      transition: background-color .6s ease, color .6s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+    /* ───────── 2. 상단 바: 고정 + 글래스모피즘 ───────── */
+    .header {
+      position: fixed; inset: 0 0 auto 0; z-index: 50;
+      height: var(--header-h);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 var(--header-pad);
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid var(--glass-line);
+      transition: background-color .6s ease, border-color .6s ease;
+    }
+    .logo { font-size: 20px; }
+    .nav { display: flex; align-items: center; gap: 40px; font-size: 20px; }
+    .nav a { position: relative; }
+    .nav a::after {
+      content: ""; position: absolute; left: 0; bottom: -2px; height: 1px; width: 100%;
+      background: currentColor; transform: scaleX(0); transform-origin: left;
+      transition: transform .35s cubic-bezier(.3,.7,.2,1);
+    }
+    .nav a:hover::after { transform: scaleX(1); }
+    /* 햄버거 버튼 (모바일에서만 보임) */
+    .menu-btn {
+      display: none; width: 28px; height: 28px; border: 0; background: none; cursor: pointer;
+      flex-direction: column; justify-content: center; gap: 6px; padding: 0 2px;
+    }
+    .menu-btn span {
+      display: block; height: 2px; background: var(--text); border-radius: 2px;
+      transition: transform .35s cubic-bezier(.3,.7,.2,1), opacity .2s;
+    }
+    .header.open .menu-btn span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+    .header.open .menu-btn span:nth-child(2) { opacity: 0; }
+    .header.open .menu-btn span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+    .panel .go { display: none; }   /* 화살표는 모바일에서만 */
+
+    .toggle {
+      width: 48px; height: 24px; border-radius: 99px; border: 0; cursor: pointer;
+      background: var(--toggle-bg); position: relative; flex: none;
+      transition: background-color .6s ease;
+    }
+    .toggle::after {
+      content: ""; position: absolute; top: 3px; left: 3px;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: var(--toggle-knob); box-shadow: 0 1px 3px rgba(0,0,0,.15);
+      transition: transform .45s cubic-bezier(.3,.7,.2,1), background-color .6s ease;
+    }
+    [data-theme="dark"] .toggle::after { transform: translateX(24px); }
+
+    /* ───────── 3-0. 맨 위 대표 이미지/영상: 화면을 꽉 채움 ───────── */
+    .hero {
+      padding: calc(var(--header-h) + 12px) var(--pad) 0;
+    }
+    .hero-media {
+      position: relative; width: 100%;
+      height: calc(100vh - var(--header-h) - 24px);
+      height: calc(100svh - var(--header-h) - 24px);   /* 첫 화면에 딱 맞게 */
+    }
+    .hero-media { position: relative; transition: height .9s cubic-bezier(.65,0,.35,1); cursor: pointer; }
+    .works { transition: padding-top .9s cubic-bezier(.65,0,.35,1); }
+    .hero.collapsed .hero-media { height: 0 !important; aspect-ratio: auto !important; }
+    .hero.collapsed + .works { padding-top: 0; }
+    html.locked { overflow: hidden; }   /* 인트로 동안 스크롤 잠금 */
+
+    /* 인트로 글자: 화면 정중앙에 두 줄로 타이핑 → 훅 커지며 사라짐 */
+    .intro-block {
+      position: fixed; inset: var(--header-h) 0 0 0; z-index: 40;   /* 상단 바 아래 영역의 정중앙 */
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      pointer-events: none;
+      font-size: clamp(32px, 5.8vw, 84px);
+      transition: transform .9s cubic-bezier(.65,0,.35,1), opacity .7s ease-in;
+    }
+    .intro-block.rise { transform: translateY(-55vh); opacity: 0; }   /* 갤러리와 함께 위로 올라가며 사라짐 */
+    .intro-block.gone { display: none; }
+    .intro-line {
+      font-weight: 400; letter-spacing: -0.045em; line-height: 1.15;
+      white-space: nowrap; user-select: none;
+    }
+    .intro-line.second {
+      height: 0; overflow: hidden;                       /* 둘째 줄 자리가 생기며 윗줄이 살짝 올라감 */
+      transition: height .5s cubic-bezier(.65,0,.35,1);
+    }
+    .intro-line.second.show { height: 1.15em; }
+    .intro-line .ch { display: inline-block; animation: chIn .3s cubic-bezier(.2,.8,.2,1.2) both; }
+    @keyframes chIn { from { opacity: 0; transform: translateY(.14em); } }
+    /* 타이핑 커서 ( | ) */
+    .caret {
+      display: inline-block; width: .055em; height: .92em; margin-left: .06em;
+      background: currentColor; vertical-align: -.1em;
+      animation: blink 1s steps(1) infinite;
+    }
+    .intro-block.typing .caret { animation: none; }      /* 치는 동안엔 깜빡이지 않음 */
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .works { padding: 72px var(--pad) 0; }
+
+    /* ───────── 3. 프로젝트 갤러리: 이름에 마우스를 올리면 펼쳐지며 이미지가 나타남 ───────── */
+    .gallery {
+      display: flex;
+      height: calc((100vh - var(--header-h) - 24px) * 0.8);
+      height: calc((100svh - var(--header-h) - 24px) * 0.8);   /* 첫 화면 높이의 80% */
+      min-height: 340px;
+    }
+    .panel {
+      position: relative; flex: 1 1 0; min-width: 0;
+      border-left: 1px solid var(--line);   /* 접힌 칸 사이 세로선 */
+      transition: flex-grow .8s cubic-bezier(.22,.8,.2,1), border-color .4s;
+    }
+    .panel:first-child,
+    .panel.on, .panel.on + .panel { border-left-color: transparent; }
+    .panel.on { flex-grow: 8.6; }           /* 펼친 칸: 1440 화면에서 약 950px */
+
+    /* 이미지: 접혔을 땐 숨김, 펼치면 나타남 */
+    .panel .img {
+      position: absolute; inset: 0; margin-right: 0;
+      border-radius: 8px; overflow: hidden; background: var(--card);
+      opacity: 0; transition: opacity .6s ease .1s;
+    }
+    .panel.on .img { opacity: 1; }
+    .panel .img img { transform: scale(1.06); transition: transform 1.2s cubic-bezier(.22,.8,.2,1); }
+    .panel.on .img img { transform: scale(1); }
+
+    /* 세로로 쓴 프로젝트 이름 */
+    .panel .label {
+      position: absolute; top: 46px; right: 44px; z-index: 1;
+      writing-mode: vertical-rl;
+      font-size: clamp(16px, 1.6vw, 26px); letter-spacing: -0.03em; line-height: 1;
+      color: var(--label); white-space: nowrap;
+      transition: color .4s;
+    }
+    .panel:not(.on):hover .label { color: var(--text); }
+
+    .view-all {
+      display: flex; align-items: center; gap: 10px;
+      width: fit-content; margin: 100px auto 110px;
+      font-size: 26px; letter-spacing: -0.04em;
+    }
+    .view-all .arrow { display: inline-block; transition: transform .4s cubic-bezier(.3,.7,.2,1); }
+    .view-all:hover .arrow { transform: translateX(6px); }
+
+    /* ───────── 6. 푸터 ───────── */
+    .footer {
+      background: var(--footer);
+      padding: 80px var(--pad) 44px;
+      display: flex; justify-content: space-between; align-items: flex-end;
+      transition: background-color .6s ease;
+    }
+    .footer .name { font-size: 24px; letter-spacing: -0.04em; }
+    .footer .copy { font-size: 13px; margin-top: 8px; }
+    .contact { text-align: right; font-size: 13px; line-height: 1.6; }
+    .sns { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-bottom: 2px; }
+    .sns a, .contact > a { transition: opacity .3s; }
+    .sns a { display: flex; align-items: center; }
+    .sns a:hover, .contact > a:hover { opacity: .55; }
+    .sns svg { width: 15px; height: 15px; }
+    .sns .be { font-size: 15px; font-weight: 700; }
+    .contact > a { display: block; }
+
+    /* 스크롤하면 스르륵 등장 */
+    .fi { opacity: 0; transform: translateY(30px); transition: opacity .8s ease-out, transform .8s ease-out; }
+    .fi.vis { opacity: 1; transform: none; }
+
+    /* ───────── 7. 모바일 ───────── */
+    @media (max-width: 768px) {
+      :root { --header-pad: 20px; --pad: 16px; --header-h: 52px; }
+      .logo { font-size: 16px; }
+      .hero-media { height: calc(100svh - var(--header-h) - 24px); }   /* 인트로는 화면을 꽉 채움 */
+      .works { padding-top: 32px; }
+      /* 갤러리 → 세로 목록 (펼친 칸만 이미지) */
+      .gallery { flex-direction: column; height: auto; }
+      .panel {
+        flex: none; height: 52px;
+        border-left: 0 !important; border-bottom: 1px solid var(--line);
+        transition: height .7s cubic-bezier(.22,.8,.2,1);
+      }
+      .panel.on { height: calc((100vw - 2 * var(--pad)) * 671 / 940); border-bottom-color: transparent; margin-bottom: 4px; }  /* PC와 같은 가로:세로 비율 */
+      .panel .label {
+        writing-mode: horizontal-tb;
+        top: 50%; right: auto; left: 16px; transform: translateY(-50%);
+        font-size: 19px; letter-spacing: -0.03em;
+      }
+      .panel.on .label { top: auto; bottom: 14px; transform: none; color: #fff; }
+      .panel .go {
+        display: block; position: absolute; right: 16px; bottom: 14px; z-index: 1;
+        color: #fff; font-size: 19px; line-height: 1;
+        opacity: 0; transition: opacity .4s;
+      }
+      .panel.on .go { opacity: 1; }
+
+      /* 상단 메뉴 → 햄버거 */
+      .menu-btn { display: flex; }
+      .nav {
+        position: fixed; top: var(--header-h); left: 0; right: 0;
+        flex-direction: column; align-items: flex-start; gap: 22px;
+        padding: 24px var(--header-pad) 28px;
+        font-size: 20px;
+        background: var(--menu-bg);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        backdrop-filter: blur(20px) saturate(180%);
+        border-bottom: 1px solid var(--glass-line);
+        opacity: 0; transform: translateY(-8px); pointer-events: none;
+        transition: opacity .35s ease, transform .35s ease;
+      }
+      .header.open .nav { opacity: 1; transform: none; pointer-events: auto; }
+      .view-all { font-size: 17px; margin: 60px auto 70px; }
+      .footer .name { font-size: 18px; }
+      .footer .copy { font-size: 11px; }
+      .contact { font-size: 12px; }
+      .footer { flex-direction: column; align-items: flex-start; gap: 28px; padding: 56px var(--pad) 32px; }
+      .contact { text-align: left; }
+      .sns { justify-content: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+      .fi { opacity: 1; transform: none; }
+    }
+  
+    /* ───────── 하위 페이지 공통 ───────── */
+    .page { min-height: calc(100vh - 200px); padding: calc(var(--header-h) + 80px) var(--pad) 120px; }
+    .page-title { font-size: clamp(40px, 5.8vw, 84px); font-weight: 400; letter-spacing: -0.045em; line-height: 1; }
+    .page-sub { margin-top: 20px; font-size: 17px; color: var(--sub); }
+    .nav a.current::after { transform: scaleX(1); }   /* 지금 페이지 메뉴에 밑줄 */
+    @media (max-width: 768px) { .page { padding-top: calc(var(--header-h) + 48px); } .page-sub { font-size: 14px; } }
+  </style>
+</head>
+<body>
+
+<!-- ═════════ 상단 바 ═════════ -->
+<header class="header">
+  <a class="logo" href="/">Minyong Shin</a>
+  <nav class="nav">
+    <a href="/work/">Work</a>
+    <a href="/about/" class="current">About</a>
+    <button class="toggle" id="themeToggle" aria-label="라이트/다크 모드 전환"></button>
+  </nav>
+  <button class="menu-btn" id="menuBtn" aria-label="메뉴 열기"><span></span><span></span><span></span></button>
+</header>
+
+<!-- ═════════ About 내용 (디자인이 나오면 이 부분만 바꾸면 돼요) ═════════ -->
+<main class="page">
+  <h1 class="page-title">About</h1>
+  <p class="page-sub">소개 페이지를 준비 중입니다.</p>
+</main>
+
+<!-- ═════════ 푸터 ═════════ -->
+<footer class="footer" >
+  <div>
+    <p class="name">Minyong Shin</p>
+    <p class="copy">© 2026. Minyong Shin. All rights reserved.</p>
+  </div>
+  <div class="contact">
+    <div class="sns">
+      <a href="https://www.instagram.com/xinminyong/" target="_blank" rel="noopener" aria-label="Instagram">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+      </a>
+      <a class="be" href="https://www.behance.net/c1286020" target="_blank" rel="noopener" aria-label="Behance">Bē</a>
+    </div>
+    <a href="tel:01087499049">010 8749 9049</a>
+    <a href="mailto:s.nninyong@gmail.com">s.nninyong@gmail.com</a>
+  </div>
+</footer>
+
+<script>
+  const root = document.documentElement;
+  /* 라이트/다크 토글 (선택 기억) */
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
+  });
+  /* 모바일 햄버거 메뉴 */
+  const header = document.querySelector('.header');
+  document.getElementById('menuBtn').addEventListener('click', () => header.classList.toggle('open'));
+</script>
+</body>
+</html>
