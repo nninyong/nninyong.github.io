@@ -468,29 +468,38 @@
   const header = document.querySelector('.header');
   document.getElementById('menuBtn').addEventListener('click', () => header.classList.toggle('open'));
 
-  /* 목록에 마우스를 올리면(모바일은 탭) 펼쳐지고, 오른쪽 큰 이미지가 바뀜 */
+  /* 마우스를 올리면 왼쪽 항목만 펼쳐지고, 클릭해야 오른쪽 이미지가 바뀜 */
   const items = [...document.querySelectorAll('.w-item')];
   const shots = [...document.querySelectorAll('#wView .shot')];
-  function select(i) {
-    items.forEach((el, k) => el.classList.toggle('on', k === i));
+  const list = document.getElementById('wList');
+  let selected = 0;                                      // 지금 오른쪽에 보이는 프로젝트
+
+  function expand(i) { items.forEach((el, k) => el.classList.toggle('on', k === i)); }
+  function show(i) {
+    selected = i;
     shots.forEach((el, k) => el.classList.toggle('on', k === i));
-    document.getElementById('wView').scrollTop = 0;   // 프로젝트를 바꾸면 오른쪽은 맨 위부터
+    document.getElementById('wView').scrollTop = 0;      // 오른쪽은 맨 위부터
   }
+
+  const canHover = matchMedia('(hover: hover)').matches;
+  /* 목록을 스크롤하는 동안엔 마우스 아래로 지나가는 항목이 펼쳐지지 않게 */
+  let scrolling = false, st;
+  list.addEventListener('scroll', () => { scrolling = true; clearTimeout(st); st = setTimeout(() => scrolling = false, 180); }, { passive: true });
+
+  items.forEach((el, i) => {
+    if (canHover) el.addEventListener('mouseenter', () => { if (!scrolling) expand(i); });
+    el.addEventListener('click', e => {
+      if (el.getAttribute('href') === '#') e.preventDefault();   // 상세 페이지 연결 전엔 이동 안 함
+      expand(i); show(i);                                          // 클릭하면 오른쪽 이미지 변경
+    });
+  });
+  /* 마우스가 목록 밖으로 나가면, 클릭해서 선택한 항목이 다시 펼쳐짐 */
+  if (canHover) list.addEventListener('mouseleave', () => expand(selected));
+
   /* 모바일에선 페이지 전체 스크롤 + 푸터 보이기 */
   const mq = matchMedia('(max-width: 768px)');
   const applySplit = () => document.body.classList.toggle('split', !mq.matches);
   applySplit(); mq.addEventListener('change', applySplit);
-  const canHover = matchMedia('(hover: hover)').matches;
-  /* 목록을 스크롤하는 동안엔 마우스 아래로 지나가는 항목이 펼쳐지지 않게 */
-  let scrolling = false, st;
-  document.getElementById('wList').addEventListener('scroll', () => { scrolling = true; clearTimeout(st); st = setTimeout(() => scrolling = false, 180); }, { passive: true });
-  items.forEach((el, i) => {
-    if (canHover) el.addEventListener('mouseenter', () => { if (!scrolling) select(i); });
-    el.addEventListener('click', e => {
-      if (!el.classList.contains('on')) { e.preventDefault(); select(i); }   // 접힌 걸 누르면 먼저 펼치기
-      else if (el.getAttribute('href') === '#') e.preventDefault();          // 상세 페이지 연결 전엔 이동 안 함
-    });
-  });
 </script>
 </body>
 </html>
