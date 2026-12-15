@@ -271,6 +271,61 @@
       .fi { opacity: 1; transform: none; }
     }
   
+
+    /* ───────── Work: 왼쪽 목록 + 오른쪽 큰 이미지 ───────── */
+    .work-page {
+      --colw: clamp(280px, 22.5vw, 360px);          /* 왼쪽 목록 폭 (1440에서 약 323px) */
+      display: grid; grid-template-columns: var(--colw) 1fr; gap: 30px;
+      padding: calc(var(--header-h) + 30px) var(--pad) 120px;
+      align-items: start;
+    }
+    .w-list { border-top: 0; }
+    .w-item {
+      position: relative; display: block; height: 73px;
+      border-bottom: 1px solid var(--line);
+      transition: height .7s cubic-bezier(.22,.8,.2,1), border-color .4s;
+    }
+    .w-item.on { height: calc(var(--colw) * 231 / 323); border-bottom-color: transparent; margin-bottom: 4px; }
+    .w-item:has(+ .w-item.on) { border-bottom-color: transparent; }   /* 펼친 이미지 바로 위 선도 숨김 */
+    .w-img {
+      position: absolute; inset: 0; border-radius: 8px; overflow: hidden; background: var(--card);
+      opacity: 0; transition: opacity .5s ease .1s;
+    }
+    .w-item.on .w-img { opacity: 1; }
+    .w-img img { transform: scale(1.06); transition: transform 1.2s cubic-bezier(.22,.8,.2,1); }
+    .w-item.on .w-img img { transform: scale(1); }
+    .w-text {
+      position: absolute; left: 17px; right: 17px; top: 50%; transform: translateY(-50%);
+      transition: opacity .3s;
+    }
+    .w-item.on .w-text { opacity: 0; }
+    .w-text h3 { font-size: 18px; font-weight: 400; letter-spacing: -0.03em; line-height: 1.3; }
+    .w-text p { font-size: 13px; color: var(--sub); margin-top: 2px; }
+    .w-item:not(.on):hover .w-text h3 { text-decoration: underline; text-underline-offset: 3px; }
+    .w-over {
+      position: absolute; left: 17px; bottom: 15px; z-index: 1;
+      color: #fff; font-size: 18px; letter-spacing: -0.03em;
+      opacity: 0; transition: opacity .4s ease .15s;
+    }
+    .w-item.on .w-over { opacity: 1; }
+
+    .w-view {
+      position: sticky; top: calc(var(--header-h) + 30px);   /* 스크롤해도 오른쪽에 고정 */
+      height: calc((100vh - var(--header-h)) * 0.82);
+      height: calc((100svh - var(--header-h)) * 0.82);
+      border-radius: 8px; overflow: hidden; background: var(--card);
+    }
+    .w-view .shot { position: absolute; inset: 0; opacity: 0; transition: opacity .6s ease; }
+    .w-view .shot.on { opacity: 1; }
+
+    @media (max-width: 768px) {
+      .work-page { grid-template-columns: 1fr; padding-top: calc(var(--header-h) + 20px); --colw: calc(100vw - 2 * var(--pad)); }
+      .w-view { display: none; }                   /* 모바일은 목록만 (탭하면 펼쳐짐) */
+      .w-item { height: 64px; }
+      .w-text h3, .w-over { font-size: 17px; }
+      .w-text p { font-size: 12px; }
+    }
+
     /* ───────── 하위 페이지 공통 ───────── */
     .page { min-height: calc(100vh - 200px); padding: calc(var(--header-h) + 80px) var(--pad) 120px; }
     .page-title { font-size: clamp(40px, 5.8vw, 84px); font-weight: 400; letter-spacing: -0.045em; line-height: 1; }
@@ -292,10 +347,73 @@
   <button class="menu-btn" id="menuBtn" aria-label="메뉴 열기"><span></span><span></span><span></span></button>
 </header>
 
-<!-- ═════════ Work 내용 (디자인이 나오면 이 부분만 바꾸면 돼요) ═════════ -->
-<main class="page">
-  <h1 class="page-title">Work</h1>
-  <p class="page-sub">프로젝트 목록을 준비 중입니다.</p>
+<!-- ═════════ Work: 프로젝트 하나 = <a class="w-item"> 한 덩어리 + 오른쪽 <div class="shot"> 하나 (순서를 맞춰야 해요)
+     이미지: images/work 폴더에 project-1.jpg ~ project-10.jpg (목록 순서대로) ═════════ -->
+<main class="work-page">
+  <nav class="w-list" id="wList">
+    <a class="w-item on" href="#" data-i="0">
+      <div class="w-img"><img src="/images/work/project-1.jpg" alt="" onerror="this.onerror=()=>this.remove();this.src='/images/gallery-1.jpg'"></div>
+      <div class="w-text"><h3>have a seat</h3><p>Brand Identity Renewal</p></div>
+      <span class="w-over">have a seat</span>
+    </a>
+    <a class="w-item" href="#" data-i="1">
+      <div class="w-img"><img src="/images/work/project-2.jpg" alt="" onerror="this.remove()"></div>
+      <div class="w-text"><h3>뱀보다 두려운 것은.</h3><p>Exhibition Identity</p></div>
+      <span class="w-over">뱀보다 두려운 것은.</span>
+    </a>
+    <a class="w-item" href="#" data-i="2">
+      <div class="w-img"><img src="/images/work/project-3.jpg" alt="" onerror="this.onerror=()=>this.remove();this.src='/images/gallery-3.jpg'"></div>
+      <div class="w-text"><h3>PCI : Purity Code Index</h3><p>Communication media industry</p></div>
+      <span class="w-over">PCI : Purity Code Index</span>
+    </a>
+    <a class="w-item" href="#" data-i="3">
+      <div class="w-img"><img src="/images/work/project-4.jpg" alt="" onerror="this.remove()"></div>
+      <div class="w-text"><h3>dearus</h3><p>Brand Identity</p></div>
+      <span class="w-over">dearus</span>
+    </a>
+    <a class="w-item" href="#" data-i="4">
+      <div class="w-img"><img src="/images/work/project-5.jpg" alt="" onerror="this.onerror=()=>this.remove();this.src='/images/gallery-4.jpg'"></div>
+      <div class="w-text"><h3>inspaze</h3><p>Brand Identity</p></div>
+      <span class="w-over">inspaze</span>
+    </a>
+    <a class="w-item" href="#" data-i="5">
+      <div class="w-img"><img src="/images/work/project-6.jpg" alt="" onerror="this.onerror=()=>this.remove();this.src='/images/gallery-2.jpg'"></div>
+      <div class="w-text"><h3>KEKOMI</h3><p>UI Design</p></div>
+      <span class="w-over">KEKOMI</span>
+    </a>
+    <a class="w-item" href="#" data-i="6">
+      <div class="w-img"><img src="/images/work/project-7.jpg" alt="" onerror="this.remove()"></div>
+      <div class="w-text"><h3>CHAPTER</h3><p>Brand Identity</p></div>
+      <span class="w-over">CHAPTER</span>
+    </a>
+    <a class="w-item" href="#" data-i="7">
+      <div class="w-img"><img src="/images/work/project-8.jpg" alt="" onerror="this.remove()"></div>
+      <div class="w-text"><h3>THE CARBON STUDIO</h3><p>Brand Identity Renewal</p></div>
+      <span class="w-over">THE CARBON STUDIO</span>
+    </a>
+    <a class="w-item" href="#" data-i="8">
+      <div class="w-img"><img src="/images/work/project-9.jpg" alt="" onerror="this.remove()"></div>
+      <div class="w-text"><h3>MoGak</h3><p>Brand Identity</p></div>
+      <span class="w-over">MoGak</span>
+    </a>
+    <a class="w-item" href="#" data-i="9">
+      <div class="w-img"><img src="/images/work/project-10.jpg" alt="" onerror="this.onerror=()=>this.remove();this.src='/images/gallery-5.jpg'"></div>
+      <div class="w-text"><h3>privion</h3><p>Brand Identity</p></div>
+      <span class="w-over">privion</span>
+    </a>
+  </nav>
+  <div class="w-view" id="wView" aria-hidden="true">
+    <div class="shot on"><img src="/images/work/project-1.jpg" alt="" onerror="this.onerror=()=>this.remove();this.src='/images/gallery-1.jpg'"></div>
+    <div class="shot"><img src="/images/work/project-2.jpg" alt="" onerror="this.remove()"></div>
+    <div class="shot"><img src="/images/work/project-3.jpg" alt="" onerror="this.onerror=()=>this.remove();this.src='/images/gallery-3.jpg'"></div>
+    <div class="shot"><img src="/images/work/project-4.jpg" alt="" onerror="this.remove()"></div>
+    <div class="shot"><img src="/images/work/project-5.jpg" alt="" onerror="this.onerror=()=>this.remove();this.src='/images/gallery-4.jpg'"></div>
+    <div class="shot"><img src="/images/work/project-6.jpg" alt="" onerror="this.onerror=()=>this.remove();this.src='/images/gallery-2.jpg'"></div>
+    <div class="shot"><img src="/images/work/project-7.jpg" alt="" onerror="this.remove()"></div>
+    <div class="shot"><img src="/images/work/project-8.jpg" alt="" onerror="this.remove()"></div>
+    <div class="shot"><img src="/images/work/project-9.jpg" alt="" onerror="this.remove()"></div>
+    <div class="shot"><img src="/images/work/project-10.jpg" alt="" onerror="this.onerror=()=>this.remove();this.src='/images/gallery-5.jpg'"></div>
+  </div>
 </main>
 
 <!-- ═════════ 푸터 ═════════ -->
@@ -326,6 +444,22 @@
   /* 모바일 햄버거 메뉴 */
   const header = document.querySelector('.header');
   document.getElementById('menuBtn').addEventListener('click', () => header.classList.toggle('open'));
+
+  /* 목록에 마우스를 올리면(모바일은 탭) 펼쳐지고, 오른쪽 큰 이미지가 바뀜 */
+  const items = [...document.querySelectorAll('.w-item')];
+  const shots = [...document.querySelectorAll('#wView .shot')];
+  function select(i) {
+    items.forEach((el, k) => el.classList.toggle('on', k === i));
+    shots.forEach((el, k) => el.classList.toggle('on', k === i));
+  }
+  const canHover = matchMedia('(hover: hover)').matches;
+  items.forEach((el, i) => {
+    if (canHover) el.addEventListener('mouseenter', () => select(i));
+    el.addEventListener('click', e => {
+      if (!el.classList.contains('on')) { e.preventDefault(); select(i); }   // 접힌 걸 누르면 먼저 펼치기
+      else if (el.getAttribute('href') === '#') e.preventDefault();          // 상세 페이지 연결 전엔 이동 안 함
+    });
+  });
 </script>
 </body>
 </html>
