@@ -1,296 +1,239 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark">
+<html lang="ko" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MINYONG SHIN</title>
+  <title>Minyong Shin — 2026 Portfolio</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+  <script>
+    /* 저장된 테마를 화면 그리기 전에 적용 (깜빡임 방지) */
+    try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
   <style>
-    /* ───────── 1. 컬러·폰트 (여기만 바꾸면 전체 톤이 바뀜) ───────── */
+    /* ───────── 1. 컬러·폰트·여백 (여기만 바꾸면 전체가 바뀜) ───────── */
     :root {
-      --bg: #000;          /* 배경 */
-      --card: #1a1a1a;     /* 카드 */
-      --card-hover: #2a2a2a; /* 카드 호버 */
-      --text: #e2e6e3;     /* 기본 글자 */
-      --sub: #8a8f8c;      /* 보조 글자 */
-      --radius: 10px;      /* 카드 모서리 */
-      --gap: 8px;          /* 카드 사이 간격 */
-      --side: 380px;       /* 왼쪽 패널 폭 */
+      --bg: #ffffff;
+      --text: #111111;
+      --sub: #6b6b6b;
+      --card: #d9d9d9;                       /* 이미지 없을 때 회색 상자 */
+      --footer: #fafafa;
+      --glass: rgba(250, 250, 250, 0.6);     /* 상단 바 유리 색 */
+      --glass-line: rgba(0, 0, 0, 0.06);
+      --toggle-bg: #e2e2e2;
+      --toggle-knob: #ffffff;
+      --header-pad: 50px;                    /* 상단 바 좌우 여백 */
+      --pad: 30px;                           /* 본문·푸터 좌우 여백 */
+      --header-h: 60px;
+      --font: -apple-system, "SF Pro Display", "Helvetica Neue", Pretendard, sans-serif;
     }
-    [data-theme="light"] {
-      --bg: #f2f2f0; --card: #fff; --card-hover: #e8e8e6; --text: #111; --sub: #777;
+    [data-theme="dark"] {
+      --bg: #0a0a0a;
+      --text: #f2f2f2;
+      --sub: #9a9a9a;
+      --card: #1f1f1f;
+      --footer: #141414;
+      --glass: rgba(20, 20, 20, 0.55);
+      --glass-line: rgba(255, 255, 255, 0.08);
+      --toggle-bg: #f2f2f2;
+      --toggle-knob: #0a0a0a;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { background: var(--bg); color: var(--text); transition: background-color .5s, color .5s; }
-    body { font-family: -apple-system, "SF Pro Text", Pretendard, sans-serif; font-size: 14px; line-height: 1.4; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: var(--font); letter-spacing: -0.02em;
+      transition: background-color .6s ease, color .6s ease;
+      -webkit-font-smoothing: antialiased;
+    }
     a { color: inherit; text-decoration: none; }
     img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-    /* ───────── 2. 레이아웃: 왼쪽 스티키 패널 + 오른쪽 피드 ───────── */
-    .layout {
-      display: grid;
-      grid-template-columns: var(--side) 1fr;
-      gap: var(--gap);
-      padding: var(--gap);
+    /* ───────── 2. 상단 바: 고정 + 글래스모피즘 ───────── */
+    .header {
+      position: fixed; inset: 0 0 auto 0; z-index: 50;
+      height: var(--header-h);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 var(--header-pad);
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid var(--glass-line);
+      transition: background-color .6s ease, border-color .6s ease;
     }
-
-    /* 왼쪽 패널: 화면 높이만큼 스티키, 목록은 안에서 따로 스크롤 */
-    .side {
-      position: sticky; top: var(--gap);
-      height: calc(100vh - var(--gap) * 2);
-      display: flex; flex-direction: column;
+    .logo { font-size: 20px; }
+    .nav { display: flex; align-items: center; gap: 40px; font-size: 20px; }
+    .nav a { position: relative; }
+    .nav a::after {
+      content: ""; position: absolute; left: 0; bottom: -2px; height: 1px; width: 100%;
+      background: currentColor; transform: scaleX(0); transform-origin: left;
+      transition: transform .35s cubic-bezier(.3,.7,.2,1);
     }
-    .side-top { display: flex; justify-content: space-between; align-items: center; }
-    .pill {
-      background: var(--card); border-radius: 99px; padding: 6px 12px;
-      font-size: 12px; transition: background-color .5s;
-    }
-    .pill:hover { background: var(--card-hover); }
-
-    /* 테마 토글 */
+    .nav a:hover::after { transform: scaleX(1); }
     .toggle {
-      width: 44px; height: 26px; border-radius: 99px; border: 0; cursor: pointer;
-      background: var(--card); position: relative; transition: background-color .5s;
+      width: 48px; height: 24px; border-radius: 99px; border: 0; cursor: pointer;
+      background: var(--toggle-bg); position: relative; flex: none;
+      transition: background-color .6s ease;
     }
     .toggle::after {
       content: ""; position: absolute; top: 3px; left: 3px;
-      width: 20px; height: 20px; border-radius: 50%; background: var(--sub);
-      transition: transform .4s cubic-bezier(.3,.7,.2,1);
+      width: 18px; height: 18px; border-radius: 50%;
+      background: var(--toggle-knob); box-shadow: 0 1px 3px rgba(0,0,0,.15);
+      transition: transform .45s cubic-bezier(.3,.7,.2,1), background-color .6s ease;
     }
-    [data-theme="light"] .toggle::after { transform: translateX(18px); }
+    [data-theme="dark"] .toggle::after { transform: translateX(24px); }
 
-    .brand { text-align: center; padding: 48px 0 40px; }
-    .brand h1 { font-size: 16px; font-weight: 500; letter-spacing: .08em; margin-bottom: 28px; }
-    .clock { font-size: 22px; line-height: 1.25; }
-
-    /* 프로젝트 목록 (패널 안에서 스크롤) */
-    .list {
-      flex: 1; overflow-y: auto; scrollbar-width: none;
-      display: flex; flex-direction: column; gap: var(--gap);
-      padding-bottom: 120px;
-    }
-    .list::-webkit-scrollbar { display: none; }
-
-    .item {
-      display: flex; gap: 12px; align-items: flex-start;
-      background: var(--card); border-radius: var(--radius); padding: 10px;
-      transition: background-color .5s;      /* 호버 0.5초 */
-      transform-origin: center top;
-      will-change: transform, opacity;
-    }
-    .item:hover { background: var(--card-hover); }
-    .item .thumb {
-      flex: 0 0 52px; height: 52px; border-radius: 6px; overflow: hidden;
-      background: var(--c, #444);           /* 이미지 없을 때 색 상자로 표시 */
-    }
-    .item h2 { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
-    .item p { color: var(--sub); font-size: 13px; }
-    .item.about { display: block; }
-
-    /* ───────── 3. 오른쪽 피드 ───────── */
-    .feed { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
-
+    /* ───────── 3-0. 맨 위 대표 이미지/영상: 화면을 꽉 채움 ───────── */
     .hero {
-      position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden;
-      background: var(--card);
+      position: relative;
+      height: 100vh; height: 100svh;          /* 상단 바 포함 첫 화면에 딱 맞게 */
+      padding-top: var(--header-h);
     }
-    .hero .slide {
-      position: absolute; inset: 0; opacity: 0; transition: opacity .6s ease;
-      background: var(--c, #333);
-      display: flex; align-items: flex-end; padding: 20px; font-size: 32px; font-weight: 600;
-    }
-    .hero .slide.on { opacity: 1; }
+    .hero-media { position: relative; width: 100%; height: 100%; background: var(--card); overflow: hidden; }
+    .hero-media img, .hero-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .hero-media video { z-index: 1; }
 
-    .post {
-      background: var(--card); border-radius: var(--radius); padding: 20px;
-      transition: background-color .5s;
-    }
-    .post:hover { background: var(--card-hover); }
-    .post time { color: var(--sub); font-size: 13px; }
-    .post h3 { font-size: 24px; font-weight: 500; margin: 6px 0 10px; }
-    .post p { color: var(--sub); max-width: 640px; margin-bottom: 20px; }
-    .post .img { aspect-ratio: 4 / 3; border-radius: 6px; overflow: hidden; background: var(--c, #333); }
+    .works { padding: 60px var(--pad) 0; }
 
-    /* 스크롤하면 피드 카드가 스르륵 등장 */
-    .fi { opacity: 0; transform: translateY(30px); transition: opacity .8s ease-out, transform .8s ease-out, background-color .5s; }
+    /* ───────── 3. 맨 위 이미지 갤러리: 마우스 올린 이미지가 펼쳐짐 ───────── */
+    .gallery {
+      display: flex; gap: 10px;
+      height: clamp(300px, 46.6vw, 671px);   /* 1440 화면에서 671px */
+    }
+    .panel {
+      flex: 1 1 0;                          /* 접힌 상태: 좁게 */
+      min-width: 0; border-radius: 8px; overflow: hidden;
+      background: var(--card); cursor: pointer;
+      transition: flex-grow .8s cubic-bezier(.22,.8,.2,1);
+    }
+    .panel.on { flex-grow: 9.4; }           /* 펼친 상태: 1440 화면에서 약 940px */
+    .panel img { transition: transform 1.2s cubic-bezier(.22,.8,.2,1); transform: scale(1.08); }
+    .panel.on img { transform: scale(1); }
+
+    .view-all {
+      display: flex; align-items: center; gap: 10px;
+      width: fit-content; margin: 100px auto 110px;
+      font-size: 26px; letter-spacing: -0.04em;
+    }
+    .view-all .arrow { display: inline-block; transition: transform .4s cubic-bezier(.3,.7,.2,1); }
+    .view-all:hover .arrow { transform: translateX(6px); }
+
+    /* ───────── 6. 푸터 ───────── */
+    .footer {
+      background: var(--footer);
+      padding: 80px var(--pad) 44px;
+      display: flex; justify-content: space-between; align-items: flex-end;
+      transition: background-color .6s ease;
+    }
+    .footer .name { font-size: 24px; letter-spacing: -0.04em; }
+    .footer .copy { font-size: 13px; margin-top: 8px; }
+    .contact { text-align: right; font-size: 13px; line-height: 1.6; }
+    .sns { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-bottom: 2px; }
+    .sns a, .contact > a { transition: opacity .3s; }
+    .sns a { display: flex; align-items: center; }
+    .sns a:hover, .contact > a:hover { opacity: .55; }
+    .sns svg { width: 15px; height: 15px; }
+    .sns .be { font-size: 15px; font-weight: 700; }
+    .contact > a { display: block; }
+
+    /* 스크롤하면 스르륵 등장 */
+    .fi { opacity: 0; transform: translateY(30px); transition: opacity .8s ease-out, transform .8s ease-out; }
     .fi.vis { opacity: 1; transform: none; }
 
-    /* ───────── 4. 모바일: 1단으로 ───────── */
+    /* ───────── 7. 모바일 ───────── */
     @media (max-width: 768px) {
-      .layout { grid-template-columns: 1fr; }
-      .side { position: static; height: auto; }
-      .list { overflow: visible; padding-bottom: 0; }
-      .item { transform: none !important; opacity: 1 !important; }
-      .brand { padding: 32px 0; }
+      :root { --header-pad: 20px; --pad: 16px; --header-h: 52px; }
+      .logo, .nav { font-size: 16px; }
+      .nav { gap: 20px; }
+      .works { padding-top: 32px; }
+      .gallery { height: 80vw; gap: 6px; }
+      .panel { border-radius: 6px; }
+      .panel.on { flex-grow: 7; }
+      .view-all { font-size: 20px; margin: 70px auto 80px; }
+      .footer { flex-direction: column; align-items: flex-start; gap: 28px; padding: 56px var(--pad) 32px; }
+      .contact { text-align: left; }
+      .sns { justify-content: flex-start; }
     }
     @media (prefers-reduced-motion: reduce) {
-      * { transition: none !important; }
+      *, *::before, *::after { transition: none !important; }
       .fi { opacity: 1; transform: none; }
     }
   </style>
 </head>
 <body>
-<div class="layout">
 
-  <!-- ═════════ 왼쪽 패널 ═════════ -->
-  <aside class="side">
-    <div class="side-top">
-      <a class="pill" href="#feed">Show all projects</a>
-      <button class="toggle" id="themeToggle" aria-label="라이트/다크 전환"></button>
+<!-- ═════════ 상단 바 ═════════ -->
+<header class="header">
+  <a class="logo" href="#top">Minyong Shin</a>
+  <nav class="nav">
+    <a href="#work">Work</a>
+    <a href="#about">About</a>
+    <button class="toggle" id="themeToggle" aria-label="라이트/다크 모드 전환"></button>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- ═════════ 맨 위 대표 이미지 (영상이 있으면 영상이 우선) ═════════ -->
+  <section class="hero">
+    <div class="hero-media">
+      <img src="images/main.jpg" alt="" onerror="this.remove()">
+      <video src="images/main.mp4" autoplay muted loop playsinline onerror="this.remove()"></video>
+    </div>
+  </section>
+
+  <section class="works" id="work">
+    <!-- ═════════ 이미지 갤러리 (class="on"이 처음에 펼쳐진 이미지) ═════════ -->
+    <div class="gallery" id="gallery">
+      <a class="panel" href="#"><img src="images/gallery-1.jpg" alt="" onerror="this.remove()"></a>
+      <a class="panel" href="#"><img src="images/gallery-2.jpg" alt="" onerror="this.remove()"></a>
+      <a class="panel on" href="#"><img src="images/gallery-3.jpg" alt="privion" onerror="this.src='images/hero-1.jpg';this.onerror=()=>this.remove()"></a>
+      <a class="panel" href="#"><img src="images/gallery-4.jpg" alt="Essential table M" onerror="this.src='images/hero-3.jpg';this.onerror=()=>this.remove()"></a>
+      <a class="panel" href="#"><img src="images/gallery-5.jpg" alt="" onerror="this.remove()"></a>
     </div>
 
-    <div class="brand">
-      <h1>MINYONG SHIN</h1>
-      <p class="clock" id="clock">&nbsp;<br>&nbsp;</p>
+    <a class="view-all fi" href="#">View All Projects <span class="arrow">→</span></a>
+  </section>
+</main>
+
+<!-- ═════════ 푸터 ═════════ -->
+<footer class="footer" id="about">
+  <div>
+    <p class="name">Minyong Shin</p>
+    <p class="copy">© 2026. Minyong Shin. All rights reserved.</p>
+  </div>
+  <div class="contact">
+    <div class="sns">
+      <a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+      </a>
+      <a class="be" href="https://www.behance.net/" target="_blank" rel="noopener" aria-label="Behance">Bē</a>
     </div>
-
-    <nav class="list" id="list">
-      <a class="item about" href="#about">
-        <h2>About</h2>
-        <p>브랜드·패키지·그래픽을 다루는 디자이너입니다. 서울과학기술대학교 IT디자인융합 석사과정.</p>
-      </a>
-
-      <!-- 프로젝트 카드: data-slide 번호 = 오른쪽 위 큰 이미지 번호 -->
-      <a class="item" href="#p1" data-slide="0">
-        <div class="thumb" style="--c:#c9372c"><img src="images/leash-thumb.jpg" alt="" onerror="this.remove()"></div>
-        <div><h2>LEASH</h2><p>게임 컨셉 비주얼 그래픽 프로젝트</p></div>
-      </a>
-      <a class="item" href="#p2" data-slide="1">
-        <div class="thumb" style="--c:#e8a33c"><img src="images/bitess-thumb.jpg" alt="" onerror="this.remove()"></div>
-        <div><h2>BITESS</h2><p>멀티비타민 젤리 패키지 디자인</p></div>
-      </a>
-      <a class="item" href="#p3" data-slide="2">
-        <div class="thumb" style="--c:#3c6ee8"><img src="images/apoz-thumb.jpg" alt="" onerror="this.remove()"></div>
-        <div><h2>APOZ</h2><p>브랜드 콜라보 소식 매거진</p></div>
-      </a>
-      <a class="item" href="#p4" data-slide="3">
-        <div class="thumb" style="--c:#2f9e6a"><img src="images/project4-thumb.jpg" alt="" onerror="this.remove()"></div>
-        <div><h2>Project 04</h2><p>프로젝트 한 줄 설명을 여기에</p></div>
-      </a>
-      <a class="item" href="#p5" data-slide="4">
-        <div class="thumb" style="--c:#8a4fd6"><img src="images/project5-thumb.jpg" alt="" onerror="this.remove()"></div>
-        <div><h2>Project 05</h2><p>프로젝트 한 줄 설명을 여기에</p></div>
-      </a>
-      <a class="item" href="#p6" data-slide="0">
-        <div class="thumb" style="--c:#555"><img src="images/project6-thumb.jpg" alt="" onerror="this.remove()"></div>
-        <div><h2>Project 06</h2><p>프로젝트 한 줄 설명을 여기에</p></div>
-      </a>
-      <a class="item" href="#p7" data-slide="1">
-        <div class="thumb" style="--c:#777"><img src="images/project7-thumb.jpg" alt="" onerror="this.remove()"></div>
-        <div><h2>Project 07</h2><p>프로젝트 한 줄 설명을 여기에</p></div>
-      </a>
-      <a class="item" href="mailto:hello@example.com">
-        <div class="thumb" style="--c:#333"></div>
-        <div><h2>Contact</h2><p>hello@example.com</p></div>
-      </a>
-    </nav>
-  </aside>
-
-  <!-- ═════════ 오른쪽 피드 ═════════ -->
-  <main class="feed" id="feed">
-
-    <!-- 큰 이미지: 왼쪽 카드에 호버하면 바뀌고, 가만히 두면 4초마다 자동 전환 -->
-    <div class="hero" id="hero">
-      <div class="slide on" style="--c:#c9372c"><img src="images/leash.jpg" alt="" onerror="this.remove()"></div>
-      <div class="slide" style="--c:#e8a33c"><img src="images/bitess.jpg" alt="" onerror="this.remove()"></div>
-      <div class="slide" style="--c:#3c6ee8"><img src="images/apoz.jpg" alt="" onerror="this.remove()"></div>
-      <div class="slide" style="--c:#2f9e6a"><img src="images/project4.jpg" alt="" onerror="this.remove()"></div>
-      <div class="slide" style="--c:#8a4fd6"><img src="images/project5.jpg" alt="" onerror="this.remove()"></div>
-    </div>
-
-    <article class="post fi" id="p1">
-      <time>2026.12</time>
-      <h3>LEASH</h3>
-      <p>게임 컨셉과 비주얼 시스템을 설계한 프로젝트. 이 자리에 2~3문장으로 프로젝트를 소개해요.</p>
-      <div class="img" style="--c:#c9372c"><img src="images/leash-1.jpg" alt="" onerror="this.remove()"></div>
-    </article>
-
-    <article class="post fi" id="p2">
-      <time>2026.11</time>
-      <h3>BITESS</h3>
-      <p>멀티비타민 젤리 패키지 디자인. 이 자리에 2~3문장으로 프로젝트를 소개해요.</p>
-      <div class="img" style="--c:#e8a33c"><img src="images/bitess-1.jpg" alt="" onerror="this.remove()"></div>
-    </article>
-
-    <article class="post fi" id="p3">
-      <time>2026.11</time>
-      <h3>APOZ</h3>
-      <p>브랜드 콜라보 소식을 전하는 매거진. 이 자리에 2~3문장으로 프로젝트를 소개해요.</p>
-      <div class="img" style="--c:#3c6ee8"><img src="images/apoz-1.jpg" alt="" onerror="this.remove()"></div>
-    </article>
-
-    <article class="post fi" id="p4">
-      <time>2026</time>
-      <h3>Project 04</h3>
-      <p>프로젝트 소개 문장.</p>
-      <div class="img" style="--c:#2f9e6a"><img src="images/project4-1.jpg" alt="" onerror="this.remove()"></div>
-    </article>
-
-    <article class="post fi" id="p5">
-      <time>2026</time>
-      <h3>Project 05</h3>
-      <p>프로젝트 소개 문장.</p>
-      <div class="img" style="--c:#8a4fd6"><img src="images/project5-1.jpg" alt="" onerror="this.remove()"></div>
-    </article>
-
-  </main>
-</div>
+    <a href="tel:01087499049">010 8749 9049</a>
+    <a href="mailto:s.nninyong@gmail.com">s.nninyong@gmail.com</a>
+  </div>
+</footer>
 
 <script>
-  /* ① 서울 실시간 시계 (1초마다) */
-  const clock = document.getElementById('clock');
-  function tick() {
-    const now = new Date();
-    const date = now.toLocaleDateString('en-US', { timeZone: 'Asia/Seoul', weekday: 'long', month: 'long', day: 'numeric' });
-    const time = now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Seoul', hour12: false });
-    clock.innerHTML = date + '<br>Seoul, ' + time;
-  }
-  tick(); setInterval(tick, 1000);
-
-  /* ② 라이트/다크 토글 (선택을 기억함) */
   const root = document.documentElement;
-  try { const saved = localStorage.getItem('theme'); if (saved) root.dataset.theme = saved; } catch (e) {}
+
+  /* ① 라이트/다크 토글 (선택 기억) */
   document.getElementById('themeToggle').addEventListener('click', () => {
     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
     try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
   });
 
-  /* ③ 큰 이미지: 카드 호버 시 전환 + 4초 자동 전환 */
-  const slides = [...document.querySelectorAll('#hero .slide')];
-  let cur = 0, timer;
-  function show(i) {
-    slides[cur].classList.remove('on');
-    cur = i % slides.length;
-    slides[cur].classList.add('on');
-  }
-  function auto() { clearInterval(timer); timer = setInterval(() => show(cur + 1), 4000); }
-  document.querySelectorAll('.item[data-slide]').forEach(el => {
-    el.addEventListener('mouseenter', () => { show(+el.dataset.slide); clearInterval(timer); });
-    el.addEventListener('mouseleave', auto);
-  });
-  auto();
-
-  /* ④ 왼쪽 목록 아래쪽 카드가 '쌓이듯' 작아지며 사라지는 효과 */
-  const list = document.getElementById('list');
-  const items = [...list.querySelectorAll('.item')];
-  const ZONE = 140; // 목록 아래 끝에서 이 높이(px) 안에 들어온 카드에 적용
-  function stack() {
-    if (innerWidth <= 768) return;
-    const bottom = list.getBoundingClientRect().bottom;
-    items.forEach(el => {
-      const r = el.getBoundingClientRect();
-      const over = r.top + r.height * 0.5 - (bottom - ZONE);     // 구역에 얼마나 들어왔나
-      const t = Math.min(Math.max(over / ZONE, 0), 1);           // 0 ~ 1
-      el.style.transform = `translateY(${-t * r.height * 0.55}px) scale(${1 - t * 0.12})`;
-      el.style.opacity = 1 - t * 0.85;
+  /* ② 갤러리: 마우스를 올린 이미지가 펼쳐짐 (모바일은 탭) */
+  const panels = [...document.querySelectorAll('#gallery .panel')];
+  function open(p) { panels.forEach(x => x.classList.toggle('on', x === p)); }
+  panels.forEach(p => {
+    p.addEventListener('mouseenter', () => open(p));
+    p.addEventListener('click', e => {
+      if (!p.classList.contains('on')) { e.preventDefault(); open(p); }  // 접힌 걸 탭하면 먼저 펼치기만
     });
-  }
-  list.addEventListener('scroll', () => requestAnimationFrame(stack));
-  addEventListener('resize', stack);
-  stack();
+  });
 
-  /* ⑤ 피드 카드가 화면에 들어오면 페이드업 */
+  /* ③ 스크롤하면 내용이 페이드업 */
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); }
   }), { threshold: 0.12 });
