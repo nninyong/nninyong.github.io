@@ -21,6 +21,7 @@
       --label: #4a4a4a;                      /* 갤러리 이름 글자 */
       --glass: rgba(250, 250, 250, 0.6);     /* 상단 바 유리 색 */
       --glass-line: rgba(0, 0, 0, 0.06);
+      --menu-bg: #ffffff;                    /* 모바일 메뉴 배경 */
       --toggle-bg: #e2e2e2;
       --toggle-knob: #ffffff;
       --header-pad: 50px;                    /* 상단 바 좌우 여백 */
@@ -38,6 +39,7 @@
       --label: #b5b5b5;
       --glass: rgba(20, 20, 20, 0.55);
       --glass-line: rgba(255, 255, 255, 0.08);
+      --menu-bg: #0a0a0a;
       --toggle-bg: #f2f2f2;
       --toggle-knob: #0a0a0a;
     }
@@ -74,6 +76,20 @@
       transition: transform .35s cubic-bezier(.3,.7,.2,1);
     }
     .nav a:hover::after { transform: scaleX(1); }
+    /* 햄버거 버튼 (모바일에서만 보임) */
+    .menu-btn {
+      display: none; width: 28px; height: 28px; border: 0; background: none; cursor: pointer;
+      flex-direction: column; justify-content: center; gap: 6px; padding: 0 2px;
+    }
+    .menu-btn span {
+      display: block; height: 2px; background: var(--text); border-radius: 2px;
+      transition: transform .35s cubic-bezier(.3,.7,.2,1), opacity .2s;
+    }
+    .header.open .menu-btn span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+    .header.open .menu-btn span:nth-child(2) { opacity: 0; }
+    .header.open .menu-btn span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+    .panel .go { display: none; }   /* 화살표는 모바일에서만 */
+
     .toggle {
       width: 48px; height: 24px; border-radius: 99px; border: 0; cursor: pointer;
       background: var(--toggle-bg); position: relative; flex: none;
@@ -170,13 +186,44 @@
     /* ───────── 7. 모바일 ───────── */
     @media (max-width: 768px) {
       :root { --header-pad: 20px; --pad: 16px; --header-h: 52px; }
-      .logo, .nav { font-size: 16px; }
-      .nav { gap: 20px; }
+      .logo { font-size: 18px; }
       .works { padding-top: 32px; }
-      .gallery { height: 110vw; }
-      .panel.on { flex-grow: 5; }
-      .panel .label { top: 16px; right: 50%; transform: translateX(50%); font-size: 14px; }
-      .panel.on .label { right: 16px; transform: none; }
+      /* 갤러리 → 세로 목록 (펼친 칸만 이미지) */
+      .gallery { flex-direction: column; height: auto; }
+      .panel {
+        flex: none; height: 64px;
+        border-left: 0 !important; border-bottom: 1px solid var(--line);
+        transition: height .7s cubic-bezier(.22,.8,.2,1);
+      }
+      .panel.on { height: 130vw; border-bottom-color: transparent; margin-bottom: 4px; }
+      .panel .label {
+        writing-mode: horizontal-tb;
+        top: 50%; right: auto; left: 16px; transform: translateY(-50%);
+        font-size: 26px; letter-spacing: -0.03em;
+      }
+      .panel.on .label { top: auto; bottom: 18px; transform: none; color: #fff; }
+      .panel .go {
+        display: block; position: absolute; right: 16px; bottom: 16px; z-index: 1;
+        color: #fff; font-size: 26px; line-height: 1;
+        opacity: 0; transition: opacity .4s;
+      }
+      .panel.on .go { opacity: 1; }
+
+      /* 상단 메뉴 → 햄버거 */
+      .menu-btn { display: flex; }
+      .nav {
+        position: fixed; top: var(--header-h); left: 0; right: 0;
+        flex-direction: column; align-items: flex-start; gap: 22px;
+        padding: 24px var(--header-pad) 28px;
+        font-size: 26px;
+        background: var(--menu-bg);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        backdrop-filter: blur(20px) saturate(180%);
+        border-bottom: 1px solid var(--glass-line);
+        opacity: 0; transform: translateY(-8px); pointer-events: none;
+        transition: opacity .35s ease, transform .35s ease;
+      }
+      .header.open .nav { opacity: 1; transform: none; pointer-events: auto; }
       .view-all { font-size: 20px; margin: 70px auto 80px; }
       .footer { flex-direction: column; align-items: flex-start; gap: 28px; padding: 56px var(--pad) 32px; }
       .contact { text-align: left; }
@@ -198,6 +245,7 @@
     <a href="#about">About</a>
     <button class="toggle" id="themeToggle" aria-label="라이트/다크 모드 전환"></button>
   </nav>
+  <button class="menu-btn" id="menuBtn" aria-label="메뉴 열기"><span></span><span></span><span></span></button>
 </header>
 
 <main id="top">
@@ -216,22 +264,27 @@
       <a class="panel on" href="#">
         <div class="img"><img src="images/gallery-1.jpg" alt="have a seat" onerror="this.remove()"></div>
         <span class="label">have a seat</span>
+        <span class="go" aria-hidden="true">→</span>
       </a>
       <a class="panel" href="#">
         <div class="img"><img src="images/gallery-2.jpg" alt="KEKOMI" onerror="this.remove()"></div>
         <span class="label">KEKOMI</span>
+        <span class="go" aria-hidden="true">→</span>
       </a>
       <a class="panel" href="#">
         <div class="img"><img src="images/gallery-3.jpg" alt="PCI : Purity Code Index" onerror="this.remove()"></div>
         <span class="label">PCI : Purity Code Index</span>
+        <span class="go" aria-hidden="true">→</span>
       </a>
       <a class="panel" href="#">
-        <div class="img"><img src="images/gallery-4.jpg" alt="inspaze" onerror="this.remove()"></div>
+        <div class="img"><img src="images/gallery-4.jpg" alt="inspaze" onerror="this.onerror=()=>this.remove();this.src='gallery-4.jpg'"></div>
         <span class="label">inspaze</span>
+        <span class="go" aria-hidden="true">→</span>
       </a>
       <a class="panel" href="#">
         <div class="img"><img src="images/gallery-5.jpg" alt="privion" onerror="this.remove()"></div>
         <span class="label">privion</span>
+        <span class="go" aria-hidden="true">→</span>
       </a>
     </div>
 
@@ -270,15 +323,22 @@
   const panels = [...document.querySelectorAll('#gallery .panel')];
   function open(p) { panels.forEach(x => x.classList.toggle('on', x === p)); }
   const gallery = document.getElementById('gallery');
-  gallery.addEventListener('mouseleave', () => open(panels[0]));   // 마우스가 나가면 다시 맨 왼쪽이 펼쳐짐
+  if (matchMedia('(hover: hover)').matches)
+    gallery.addEventListener('mouseleave', () => open(panels[0]));   // 마우스가 나가면 다시 맨 왼쪽이 펼쳐짐
+  const canHover = matchMedia('(hover: hover)').matches;
   panels.forEach(p => {
-    p.addEventListener('mouseenter', () => open(p));
+    if (canHover) p.addEventListener('mouseenter', () => open(p));   // 터치 기기는 탭으로만
     p.addEventListener('click', e => {
       if (!p.classList.contains('on')) { e.preventDefault(); open(p); }  // 접힌 걸 탭하면 먼저 펼치기만
     });
   });
 
-  /* ③ 스크롤하면 내용이 페이드업 */
+  /* ③ 모바일 햄버거 메뉴 */
+  const header = document.querySelector('.header');
+  document.getElementById('menuBtn').addEventListener('click', () => header.classList.toggle('open'));
+  document.querySelectorAll('.nav a').forEach(a => a.addEventListener('click', () => header.classList.remove('open')));
+
+  /* ④ 스크롤하면 내용이 페이드업 */
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); }
   }), { threshold: 0.12 });
