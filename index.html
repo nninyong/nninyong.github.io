@@ -187,6 +187,7 @@
     @media (max-width: 768px) {
       :root { --header-pad: 20px; --pad: 16px; --header-h: 52px; }
       .logo { font-size: 18px; }
+      .hero-media { height: auto; aspect-ratio: 940 / 671; }   /* 아래 갤러리 이미지와 같은 비율 */
       .works { padding-top: 32px; }
       /* 갤러리 → 세로 목록 (펼친 칸만 이미지) */
       .gallery { flex-direction: column; height: auto; }
@@ -195,7 +196,7 @@
         border-left: 0 !important; border-bottom: 1px solid var(--line);
         transition: height .7s cubic-bezier(.22,.8,.2,1);
       }
-      .panel.on { height: 130vw; border-bottom-color: transparent; margin-bottom: 4px; }
+      .panel.on { height: calc((100vw - 2 * var(--pad)) * 671 / 940); border-bottom-color: transparent; margin-bottom: 4px; }  /* PC와 같은 가로:세로 비율 */
       .panel .label {
         writing-mode: horizontal-tb;
         top: 50%; right: auto; left: 16px; transform: translateY(-50%);
