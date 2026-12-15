@@ -17,6 +17,8 @@
       --sub: #6b6b6b;
       --card: #d9d9d9;                       /* 이미지 없을 때 회색 상자 */
       --footer: #fafafa;
+      --line: #dedede;                       /* 갤러리 세로선 */
+      --label: #4a4a4a;                      /* 갤러리 이름 글자 */
       --glass: rgba(250, 250, 250, 0.6);     /* 상단 바 유리 색 */
       --glass-line: rgba(0, 0, 0, 0.06);
       --toggle-bg: #e2e2e2;
@@ -32,6 +34,8 @@
       --sub: #9a9a9a;
       --card: #1f1f1f;
       --footer: #141414;
+      --line: #2a2a2a;
+      --label: #b5b5b5;
       --glass: rgba(20, 20, 20, 0.55);
       --glass-line: rgba(255, 255, 255, 0.08);
       --toggle-bg: #f2f2f2;
@@ -85,30 +89,53 @@
 
     /* ───────── 3-0. 맨 위 대표 이미지/영상: 화면을 꽉 채움 ───────── */
     .hero {
-      position: relative;
-      height: 100vh; height: 100svh;          /* 상단 바 포함 첫 화면에 딱 맞게 */
-      padding-top: var(--header-h);
+      padding: calc(var(--header-h) + 12px) var(--pad) 0;
     }
-    .hero-media { position: relative; width: 100%; height: 100%; background: var(--card); overflow: hidden; }
+    .hero-media {
+      position: relative; width: 100%;
+      height: calc(100vh - var(--header-h) - 24px);
+      height: calc(100svh - var(--header-h) - 24px);   /* 첫 화면에 딱 맞게 */
+      background: var(--card); overflow: hidden;
+      border-radius: 6px;                    /* 모서리 라운드 */
+    }
     .hero-media img, .hero-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .hero-media video { z-index: 1; }
 
-    .works { padding: 60px var(--pad) 0; }
+    .works { padding: 72px var(--pad) 0; }
 
-    /* ───────── 3. 맨 위 이미지 갤러리: 마우스 올린 이미지가 펼쳐짐 ───────── */
+    /* ───────── 3. 프로젝트 갤러리: 이름에 마우스를 올리면 펼쳐지며 이미지가 나타남 ───────── */
     .gallery {
-      display: flex; gap: 10px;
+      display: flex;
       height: clamp(300px, 46.6vw, 671px);   /* 1440 화면에서 671px */
     }
     .panel {
-      flex: 1 1 0;                          /* 접힌 상태: 좁게 */
-      min-width: 0; border-radius: 8px; overflow: hidden;
-      background: var(--card); cursor: pointer;
-      transition: flex-grow .8s cubic-bezier(.22,.8,.2,1);
+      position: relative; flex: 1 1 0; min-width: 0;
+      border-left: 1px solid var(--line);   /* 접힌 칸 사이 세로선 */
+      transition: flex-grow .8s cubic-bezier(.22,.8,.2,1), border-color .4s;
     }
-    .panel.on { flex-grow: 9.4; }           /* 펼친 상태: 1440 화면에서 약 940px */
-    .panel img { transition: transform 1.2s cubic-bezier(.22,.8,.2,1); transform: scale(1.08); }
-    .panel.on img { transform: scale(1); }
+    .panel:first-child,
+    .panel.on, .panel.on + .panel { border-left-color: transparent; }
+    .panel.on { flex-grow: 8.6; }           /* 펼친 칸: 1440 화면에서 약 950px */
+
+    /* 이미지: 접혔을 땐 숨김, 펼치면 나타남 */
+    .panel .img {
+      position: absolute; inset: 0; margin-right: 0;
+      border-radius: 8px; overflow: hidden; background: var(--card);
+      opacity: 0; transition: opacity .6s ease .1s;
+    }
+    .panel.on .img { opacity: 1; }
+    .panel .img img { transform: scale(1.06); transition: transform 1.2s cubic-bezier(.22,.8,.2,1); }
+    .panel.on .img img { transform: scale(1); }
+
+    /* 세로로 쓴 프로젝트 이름 */
+    .panel .label {
+      position: absolute; top: 46px; right: 44px; z-index: 1;
+      writing-mode: vertical-rl;
+      font-size: clamp(16px, 1.6vw, 26px); letter-spacing: -0.03em; line-height: 1;
+      color: var(--label); white-space: nowrap;
+      transition: color .4s;
+    }
+    .panel:not(.on):hover .label { color: var(--text); }
 
     .view-all {
       display: flex; align-items: center; gap: 10px;
@@ -146,9 +173,10 @@
       .logo, .nav { font-size: 16px; }
       .nav { gap: 20px; }
       .works { padding-top: 32px; }
-      .gallery { height: 80vw; gap: 6px; }
-      .panel { border-radius: 6px; }
-      .panel.on { flex-grow: 7; }
+      .gallery { height: 110vw; }
+      .panel.on { flex-grow: 5; }
+      .panel .label { top: 16px; right: 50%; transform: translateX(50%); font-size: 14px; }
+      .panel.on .label { right: 16px; transform: none; }
       .view-all { font-size: 20px; margin: 70px auto 80px; }
       .footer { flex-direction: column; align-items: flex-start; gap: 28px; padding: 56px var(--pad) 32px; }
       .contact { text-align: left; }
@@ -183,13 +211,28 @@
   </section>
 
   <section class="works" id="work">
-    <!-- ═════════ 이미지 갤러리 (class="on"이 처음에 펼쳐진 이미지) ═════════ -->
+    <!-- ═════════ 프로젝트 갤러리: 이름(label)과 이미지(gallery-번호.jpg)를 짝지어 바꾸면 돼요. class="on"이 처음에 펼쳐진 칸 ═════════ -->
     <div class="gallery" id="gallery">
-      <a class="panel on" href="#"><img src="images/gallery-1.jpg" alt="" onerror="this.remove()"></a>
-      <a class="panel" href="#"><img src="images/gallery-2.jpg" alt="" onerror="this.remove()"></a>
-      <a class="panel" href="#"><img src="images/gallery-3.jpg" alt="privion" onerror="this.src='images/hero-1.jpg';this.onerror=()=>this.remove()"></a>
-      <a class="panel" href="#"><img src="images/gallery-4.jpg" alt="Essential table M" onerror="this.src='images/hero-3.jpg';this.onerror=()=>this.remove()"></a>
-      <a class="panel" href="#"><img src="images/gallery-5.jpg" alt="" onerror="this.remove()"></a>
+      <a class="panel on" href="#">
+        <div class="img"><img src="images/gallery-1.jpg" alt="have a seat" onerror="this.remove()"></div>
+        <span class="label">have a seat</span>
+      </a>
+      <a class="panel" href="#">
+        <div class="img"><img src="images/gallery-2.jpg" alt="KEKOMI" onerror="this.remove()"></div>
+        <span class="label">KEKOMI</span>
+      </a>
+      <a class="panel" href="#">
+        <div class="img"><img src="images/gallery-3.jpg" alt="PCI : Purity Code Index" onerror="this.remove()"></div>
+        <span class="label">PCI : Purity Code Index</span>
+      </a>
+      <a class="panel" href="#">
+        <div class="img"><img src="images/gallery-4.jpg" alt="inspaze" onerror="this.remove()"></div>
+        <span class="label">inspaze</span>
+      </a>
+      <a class="panel" href="#">
+        <div class="img"><img src="images/gallery-5.jpg" alt="THE CARBON STUDIO" onerror="this.remove()"></div>
+        <span class="label">THE CARBON STUDIO</span>
+      </a>
     </div>
 
     <a class="view-all fi" href="#">View All Projects <span class="arrow">→</span></a>
