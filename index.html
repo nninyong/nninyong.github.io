@@ -185,9 +185,9 @@
   <section class="works" id="work">
     <!-- ═════════ 이미지 갤러리 (class="on"이 처음에 펼쳐진 이미지) ═════════ -->
     <div class="gallery" id="gallery">
-      <a class="panel" href="#"><img src="images/gallery-1.jpg" alt="" onerror="this.remove()"></a>
+      <a class="panel on" href="#"><img src="images/gallery-1.jpg" alt="" onerror="this.remove()"></a>
       <a class="panel" href="#"><img src="images/gallery-2.jpg" alt="" onerror="this.remove()"></a>
-      <a class="panel on" href="#"><img src="images/gallery-3.jpg" alt="privion" onerror="this.src='images/hero-1.jpg';this.onerror=()=>this.remove()"></a>
+      <a class="panel" href="#"><img src="images/gallery-3.jpg" alt="privion" onerror="this.src='images/hero-1.jpg';this.onerror=()=>this.remove()"></a>
       <a class="panel" href="#"><img src="images/gallery-4.jpg" alt="Essential table M" onerror="this.src='images/hero-3.jpg';this.onerror=()=>this.remove()"></a>
       <a class="panel" href="#"><img src="images/gallery-5.jpg" alt="" onerror="this.remove()"></a>
     </div>
@@ -226,6 +226,8 @@
   /* ② 갤러리: 마우스를 올린 이미지가 펼쳐짐 (모바일은 탭) */
   const panels = [...document.querySelectorAll('#gallery .panel')];
   function open(p) { panels.forEach(x => x.classList.toggle('on', x === p)); }
+  const gallery = document.getElementById('gallery');
+  gallery.addEventListener('mouseleave', () => open(panels[0]));   // 마우스가 나가면 다시 맨 왼쪽이 펼쳐짐
   panels.forEach(p => {
     p.addEventListener('mouseenter', () => open(p));
     p.addEventListener('click', e => {
