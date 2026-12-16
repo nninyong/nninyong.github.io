@@ -328,7 +328,10 @@
     @media (max-width: 768px) {
       .work-page { grid-template-columns: 1fr; padding: calc(var(--header-h) + 20px) var(--pad) 80px; height: auto; --colw: calc(100vw - 2 * var(--pad)); }
       .w-list { height: auto; overflow: visible; }
-      .w-view { display: none; }                   /* 모바일은 목록만 (탭하면 펼쳐짐) */
+      .w-view { display: none; }                   /* 모바일: 처음엔 목록만 */
+      body.detail .w-list { display: none; }       /* 누르면 목록 대신 상세 화면 */
+      body.detail .w-view { display: block; height: auto; overflow: visible; padding-bottom: 40px; }
+
       .w-item { height: 64px; }
       .w-text h3, .w-over { font-size: 17px; }
       .w-text p { font-size: 12px; }
@@ -342,6 +345,13 @@
     .pj .txt { display: grid; grid-template-columns: 43% 1fr; padding: 18px 0 24px; }
     .pj .txt h3 { font-size: 18px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.5; }
     .pj .txt p { font-size: 13px; line-height: 1.95; letter-spacing: -0.01em; word-break: keep-all; }
+    @media (max-width: 768px) {
+      .pj .txt { grid-template-columns: 1fr; gap: 8px; padding: 16px 0 22px; }
+      .pj .txt h3 { font-size: 16px; }
+      .pj .txt p { font-size: 13px; line-height: 1.85; }
+      .pj .pair { gap: 4px; }
+      .w-view .shot.pj { gap: 4px; }
+    }
 
     /* ───────── 하위 페이지 공통 ───────── */
     .page { min-height: calc(100vh - 200px); padding: calc(var(--header-h) + 80px) var(--pad) 120px; }
@@ -419,7 +429,7 @@
       <span class="w-over">privion</span>
     </a>
   </nav>
-  <div class="w-view" id="wView" aria-hidden="true">
+  <div class="w-view" id="wView">
     <!-- ═════════ have a seat 상세: 이미지(img) / 두 장 나란히(pair) / 글(txt)을 원하는 순서로 쌓으면 돼요 ═════════ -->
     <div class="shot on pj">
       <img src="/images/work/have-a-seat/01.jpg" alt="have a seat">
@@ -514,11 +524,27 @@
     el.addEventListener('click', e => {
       if (el.getAttribute('href') === '#') e.preventDefault();   // 상세 페이지 연결 전엔 이동 안 함
       expand(i); show(i);                                          // 클릭하면 오른쪽 이미지 변경
+      if (isMobile()) openDetail(i);                               // 모바일은 상세 화면으로
     });
   });
+  /* 모바일: 누르면 목록 대신 상세 화면, 휴대폰 뒤로가기(스와이프)로 목록에 돌아옴 */
+  const isMobile = () => matchMedia('(max-width: 768px)').matches;
+  let listY = 0;
+  function openDetail(i, push = true) {
+    listY = scrollY;
+    document.body.classList.add('detail');
+    if (push) history.pushState({ detail: i }, '', '#p' + (i + 1));
+    scrollTo(0, 0);
+  }
+  function closeDetail() {
+    document.body.classList.remove('detail');
+    scrollTo(0, listY);
+  }
+  addEventListener('popstate', () => { if (!/^#p\d+$/.test(location.hash)) closeDetail(); });
+
   /* 주소 끝이 #p3 처럼 오면 그 프로젝트를 바로 열기 (About 페이지에서 눌렀을 때) */
-  const fromHash = () => { const m = location.hash.match(/^#p(\d+)$/); if (m && items[m[1] - 1]) { expand(m[1] - 1); show(m[1] - 1); items[m[1] - 1].scrollIntoView({ block: 'nearest' }); } };
-  fromHash(); addEventListener('hashchange', fromHash);
+  const fromHash = () => { const m = location.hash.match(/^#p(\d+)$/); if (m && items[m[1] - 1]) { expand(m[1] - 1); show(m[1] - 1); if (isMobile()) openDetail(m[1] - 1, false); else items[m[1] - 1].scrollIntoView({ block: 'nearest' }); } };
+  fromHash();
 
   /* 마우스가 목록 밖으로 나가면, 클릭해서 선택한 항목이 다시 펼쳐짐 */
   if (canHover) list.addEventListener('mouseleave', () => expand(selected));
