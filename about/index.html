@@ -290,6 +290,7 @@
     }
     .w-item.on { height: calc(var(--colw) * 231 / 323); border-bottom-color: transparent; margin-bottom: 4px; }
     .w-item:has(+ .w-item.on) { border-bottom-color: transparent; }   /* 펼친 이미지 바로 위 선도 숨김 */
+    .w-item:last-child { border-bottom-color: transparent; }   /* 마지막 항목 아래 선 없음 */
     .w-img {
       position: absolute; inset: 0; border-radius: 8px; overflow: hidden; background: var(--card);
       opacity: 0; transition: opacity .5s ease .1s;
@@ -335,8 +336,7 @@
 
 
     /* ───────── About: 왼쪽 목록 + 오른쪽 연한 회색 정보 영역 ───────── */
-    :root { --panel: #f8f8f8; }
-    [data-theme="dark"] { --panel: #141414; }
+    :root, [data-theme="dark"] { --panel: transparent; }   /* 오른쪽 배경색 없음 */
     .about-layout {
       padding: var(--header-h) 0 0;
       grid-template-columns: calc(var(--colw) + 2 * var(--pad)) 1fr; gap: 0;
@@ -354,7 +354,7 @@
       border-bottom: 1px solid var(--line);
     }
     .a-row:last-child { border-bottom: 0; margin-bottom: 0; }
-    .a-row h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.5; }
+    .a-row h2 { font-size: 16px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.5; }   /* 오른쪽 내용과 같은 크기 */
     .a-body { padding-right: 31px; }
     .entry + .entry { margin-top: 16px; }
     .entry p { font-size: 16px; line-height: 1.5; letter-spacing: -0.02em; }
@@ -365,7 +365,7 @@
       .about-layout .w-list { display: none; }        /* 모바일 About은 정보만 */
       .a-panel { height: auto; padding: 32px var(--pad) 48px; }
       .a-row { grid-template-columns: 1fr; gap: 10px; }
-      .a-row h2 { font-size: 16px; }
+      .a-row h2 { font-size: 14px; }
       .a-body { padding-right: 0; }
       .entry p { font-size: 14px; }
     }
