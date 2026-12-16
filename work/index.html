@@ -290,6 +290,7 @@
     }
     .w-item.on { height: calc(var(--colw) * 231 / 323); border-bottom-color: transparent; margin-bottom: 4px; }
     .w-item:has(+ .w-item.on) { border-bottom-color: transparent; }   /* 펼친 이미지 바로 위 선도 숨김 */
+    .w-item:last-child { border-bottom-color: transparent; }   /* 마지막 항목 아래 선 없음 */
     .w-img {
       position: absolute; inset: 0; border-radius: 8px; overflow: hidden; background: var(--card);
       opacity: 0; transition: opacity .5s ease .1s;
