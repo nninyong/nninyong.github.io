@@ -197,19 +197,19 @@
     /* ───────── 6. 푸터 ───────── */
     .footer {
       background: var(--footer);
-      padding: 80px var(--pad) 44px;
+      padding: 36px var(--pad) 36px;
       display: flex; justify-content: space-between; align-items: flex-end;
       transition: background-color .6s ease;
     }
-    .footer .name { font-size: 24px; letter-spacing: -0.04em; }
-    .footer .copy { font-size: 13px; margin-top: 8px; }
-    .contact { text-align: right; font-size: 13px; line-height: 1.6; }
+    .footer .name { font-size: 22px; letter-spacing: -0.02em; line-height: 1.2; }
+    .footer .copy { font-size: 13px; margin-top: 12px; }
+    .contact { text-align: right; font-size: 13px; line-height: 1.55; }
     .sns { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-bottom: 2px; }
     .sns a, .contact > a { transition: opacity .3s; }
     .sns a { display: flex; align-items: center; }
     .sns a:hover, .contact > a:hover { opacity: .55; }
-    .sns svg { width: 15px; height: 15px; }
-    .sns .be { font-size: 15px; font-weight: 700; }
+    .sns svg { width: 14px; height: 14px; }
+    .sns .be { font-size: 14px; font-weight: 700; }
     .contact > a { display: block; }
 
     /* 스크롤하면 스르륵 등장 */
@@ -342,15 +342,18 @@
     .pj img { display: block; width: 100%; height: auto; border-radius: 6px; background: var(--card); }
     .pj .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .pj .pair img { aspect-ratio: 1100 / 1122; object-fit: cover; }
-    .pj-head { padding: 9px 0 24px; }
-    .pj-head h2 { font-size: 15px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.4; }
-    .pj-head p { font-size: 12px; color: var(--sub); margin-top: 2px; }
-    .pj .txt { display: grid; grid-template-columns: 43% 1fr; padding: 18px 0 24px; }
-    .pj .txt h3 { font-size: 18px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.5; }
-    .pj .txt p { font-size: 13px; line-height: 1.95; letter-spacing: -0.01em; word-break: keep-all; }
+    .pj-head { padding: 4px 0 30px; }
+    .pj-head h2 { font-size: 24px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.3; }
+    .pj-head p { font-size: 14px; color: var(--sub); margin-top: 4px; }
+    .pj .txt { display: grid; grid-template-columns: 43% 1fr; padding: 30px 0 30px; }
+    .pj .txt h3 { font-size: 24px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.3; }
+    .pj .txt p { font-size: 14px; line-height: 1.8; letter-spacing: -0.01em; word-break: keep-all; }
     @media (max-width: 768px) {
       .pj .txt { grid-template-columns: 1fr; gap: 8px; padding: 16px 0 22px; }
-      .pj .txt h3 { font-size: 16px; }
+      .pj .txt h3 { font-size: 18px; }
+      .pj-head h2 { font-size: 18px; }
+      .pj-head p { font-size: 12px; }
+      .pj-head { padding: 0 0 20px; }
       .pj .txt p { font-size: 13px; line-height: 1.85; }
       .pj .pair { gap: 4px; }
       .w-view .shot.pj { gap: 4px; }
@@ -468,9 +471,31 @@
       <div class="pair"><img src="/images/work/snake/11.jpg" alt="" loading="lazy"><img src="/images/work/snake/12.jpg" alt="" loading="lazy"></div>
       <img src="/images/work/snake/13.jpg" alt="" loading="lazy">
     </div>
+    <!-- ═════════ PCI 상세 ═════════ -->
+    <div class="shot pj">
+      <div class="pj-head"><h2>PCI : Purity Code Index</h2><p>Communication media industry / FEB, 2026</p></div>
+      <img src="/images/work/pci/01.jpg" alt="PCI : Purity Code Index">
+      <div class="txt"><h3>PCI : Purity Code Index</h3><p>유럽환경청(EEA) 보고서에 따르면 지금까지 생산된 플라스틱의 절반 이상이 2000년 이후에 생산되었으며, 지금까지 생산된 플라스틱 중 약 9% 만이 재활용된 것으로 나타났다. 플라스틱 종류가 다양하고 혼합되어 있어 분리 수거와 처리 과정이 복잡하며 재활용된 플라스틱의 품질이 낮아 상용화가 어렵다는 한계가 있습니다.</p></div>
+      <img src="/images/work/pci/02.jpg" alt="" loading="lazy">
+      <img src="/images/work/pci/03.jpg" alt="" loading="lazy">
+      <div class="txt"><h3>PROJECT GOAL</h3><p>본 프로젝트는 플라스틱의 화학적 순도를 표준화한 지표인 ‘PCI’를 제안합니다. 생산과 폐기 사이의 정보 공백을 연결하여, 폐플라스틱을 단순한 쓰레기가 아닌 정밀 분류가 가능한 ‘데이터 패킷’으로 재정의합니다.</p></div>
+      <img src="/images/work/pci/04.jpg" alt="" loading="lazy">
+      <img src="/images/work/pci/05.jpg" alt="" loading="lazy">
+      <div class="pair"><img src="/images/work/pci/06.jpg" alt="" loading="lazy"><img src="/images/work/pci/07.jpg" alt="" loading="lazy"></div>
+      <img src="/images/work/pci/08.jpg" alt="" loading="lazy">
+      <img src="/images/work/pci/09.jpg" alt="" loading="lazy">
+      <div class="pair"><img src="/images/work/pci/10.jpg" alt="" loading="lazy"><img src="/images/work/pci/11.jpg" alt="" loading="lazy"></div>
+      <img src="/images/work/pci/12.jpg" alt="" loading="lazy">
+      <img src="/images/work/pci/13.jpg" alt="" loading="lazy">
+      <img src="/images/work/pci/14.jpg" alt="" loading="lazy">
+      <img src="/images/work/pci/15.jpg" alt="" loading="lazy">
+      <img src="/images/work/pci/16.jpg" alt="" loading="lazy">
+      <img src="/images/work/pci/17.jpg" alt="" loading="lazy">
+      <div class="pair"><img src="/images/work/pci/18.jpg" alt="" loading="lazy"><img src="/images/work/pci/19.jpg" alt="" loading="lazy"></div>
+      <img src="/images/work/pci/20.jpg" alt="" loading="lazy">
+    </div>
     <div class="shot">
       <div class="box"><img src="/images/work/project-4.jpg" alt="" onerror="this.remove()"></div>
-      <!-- 이 프로젝트 이미지를 더 보여주려면 여기에 <img src="/images/work/파일이름.jpg" alt=""> 를 추가 -->
     </div>
     <div class="shot"><img src="/images/work/project-5.jpg" alt="" onerror="this.onerror=()=>this.remove();this.src='/images/gallery-4.jpg'"></div>
     <div class="shot"><img src="/images/work/project-6.jpg" alt="" onerror="this.onerror=()=>this.remove();this.src='/images/gallery-2.jpg'"></div>
