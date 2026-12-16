@@ -16,7 +16,7 @@
       --text: #111111;
       --sub: #6b6b6b;
       --card: #d9d9d9;                       /* 이미지 없을 때 회색 상자 */
-      --footer: #fafafa;
+      --footer: transparent;
       --line: #dedede;                       /* 갤러리 세로선 */
       --label: #4a4a4a;                      /* 갤러리 이름 글자 */
       --glass: rgba(250, 250, 250, 0.6);     /* 상단 바 유리 색 */
@@ -34,7 +34,7 @@
       --text: #f2f2f2;
       --sub: #9a9a9a;
       --card: #1f1f1f;
-      --footer: #141414;
+      --footer: transparent;
       --line: #2a2a2a;
       --label: #b5b5b5;
       --glass: rgba(20, 20, 20, 0.55);
@@ -271,6 +271,105 @@
       .fi { opacity: 1; transform: none; }
     }
   
+
+    /* ───────── Work: 왼쪽 목록 + 오른쪽 큰 이미지 ───────── */
+    .work-page {
+      --colw: clamp(280px, 22.5vw, 360px);          /* 왼쪽 목록 폭 (1440에서 약 323px) */
+      display: grid; grid-template-columns: var(--colw) 1fr; gap: 30px;
+      padding: calc(var(--header-h) + 30px) var(--pad) 0;
+      height: 100vh; height: 100svh;               /* 화면 높이에 고정 → 왼쪽·오른쪽이 각자 스크롤 */
+    }
+    /* 왼쪽·오른쪽은 각자 스크롤되고, 끝까지 내리면 페이지가 이어서 내려가 푸터가 보임 */
+    .w-list, .w-view { height: 100%; overflow-y: auto; scrollbar-width: none; padding-bottom: 30px; }
+    .w-list::-webkit-scrollbar, .w-view::-webkit-scrollbar { display: none; }
+    .w-list { border-top: 0; }
+    .w-item {
+      position: relative; display: block; height: 73px;
+      border-bottom: 1px solid var(--line);
+      transition: height .7s cubic-bezier(.22,.8,.2,1), border-color .4s;
+    }
+    .w-item.on { height: calc(var(--colw) * 231 / 323); border-bottom-color: transparent; margin-bottom: 4px; }
+    .w-item:has(+ .w-item.on) { border-bottom-color: transparent; }   /* 펼친 이미지 바로 위 선도 숨김 */
+    .w-img {
+      position: absolute; inset: 0; border-radius: 8px; overflow: hidden; background: var(--card);
+      opacity: 0; transition: opacity .5s ease .1s;
+    }
+    .w-item.on .w-img { opacity: 1; }
+    .w-img img { transform: scale(1.06); transition: transform 1.2s cubic-bezier(.22,.8,.2,1); }
+    .w-item.on .w-img img { transform: scale(1); }
+    .w-text {
+      position: absolute; left: 17px; right: 17px; top: 50%; transform: translateY(-50%);
+      transition: opacity .3s;
+    }
+    .w-item.on .w-text { opacity: 0; }
+    .w-text h3 { font-size: 18px; font-weight: 400; letter-spacing: -0.03em; line-height: 1.3; }
+    .w-text p { font-size: 13px; color: var(--sub); margin-top: 2px; }
+    .w-item:not(.on):hover .w-text h3 { text-decoration: underline; text-underline-offset: 3px; }
+    .w-over {
+      position: absolute; left: 17px; bottom: 15px; z-index: 1;
+      color: #fff; font-size: 18px; letter-spacing: -0.03em;
+      opacity: 0; transition: opacity .4s ease .15s;
+    }
+    .w-item.on .w-over { opacity: 1; }
+
+    .w-view { border-radius: 8px; }
+    /* 오른쪽: 선택한 프로젝트의 이미지들 (아래로 더 추가하면 오른쪽만 스크롤돼요) */
+    .w-view .shot { display: none; flex-direction: column; gap: 12px; }
+    .w-view .shot.on { display: flex; animation: shotIn .6s ease both; }
+    @keyframes shotIn { from { opacity: 0; } }
+    .w-view .shot .box {
+      flex: none; height: calc((100vh - var(--header-h)) * 0.82);
+      height: calc((100svh - var(--header-h)) * 0.82);
+      border-radius: 8px; overflow: hidden; background: var(--card);
+    }
+    .w-view .shot > img { width: 100%; height: auto; border-radius: 8px; }   /* 추가 이미지는 원래 비율대로 */
+
+    @media (max-width: 768px) {
+      .work-page { grid-template-columns: 1fr; padding: calc(var(--header-h) + 20px) var(--pad) 80px; height: auto; --colw: calc(100vw - 2 * var(--pad)); }
+      .w-list { height: auto; overflow: visible; }
+      .w-view { display: none; }                   /* 모바일은 목록만 (탭하면 펼쳐짐) */
+      .w-item { height: 64px; }
+      .w-text h3, .w-over { font-size: 17px; }
+      .w-text p { font-size: 12px; }
+    }
+
+
+    /* ───────── About: 왼쪽 목록 + 오른쪽 연한 회색 정보 영역 ───────── */
+    :root { --panel: #f8f8f8; }
+    [data-theme="dark"] { --panel: #141414; }
+    .about-layout {
+      padding: var(--header-h) 0 0;
+      grid-template-columns: calc(var(--colw) + 2 * var(--pad)) 1fr; gap: 0;
+    }
+    .about-layout .w-list { padding: 30px var(--pad); }
+    .a-panel {
+      height: 100%; overflow-y: auto; scrollbar-width: none;
+      background: var(--panel); padding: 30px 0 60px 31px;
+      transition: background-color .6s ease;
+    }
+    .a-panel::-webkit-scrollbar { display: none; }
+    .a-row {
+      display: grid; grid-template-columns: 154px 1fr;
+      padding: 0 0 30px; margin-bottom: 30px;
+      border-bottom: 1px solid var(--line);
+    }
+    .a-row:last-child { border-bottom: 0; margin-bottom: 0; }
+    .a-row h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.5; }
+    .a-body { padding-right: 31px; }
+    .entry + .entry { margin-top: 16px; }
+    .entry p { font-size: 16px; line-height: 1.5; letter-spacing: -0.02em; }
+    .entry a { transition: opacity .3s; }
+    .entry a:hover { opacity: .55; }
+    @media (max-width: 768px) {
+      .about-layout { grid-template-columns: 1fr; padding: var(--header-h) 0 0; }
+      .about-layout .w-list { display: none; }        /* 모바일 About은 정보만 */
+      .a-panel { height: auto; padding: 32px var(--pad) 48px; }
+      .a-row { grid-template-columns: 1fr; gap: 10px; }
+      .a-row h2 { font-size: 16px; }
+      .a-body { padding-right: 0; }
+      .entry p { font-size: 14px; }
+    }
+
     /* ───────── 하위 페이지 공통 ───────── */
     .page { min-height: calc(100vh - 200px); padding: calc(var(--header-h) + 80px) var(--pad) 120px; }
     .page-title { font-size: clamp(40px, 5.8vw, 84px); font-weight: 400; letter-spacing: -0.045em; line-height: 1; }
@@ -292,10 +391,98 @@
   <button class="menu-btn" id="menuBtn" aria-label="메뉴 열기"><span></span><span></span><span></span></button>
 </header>
 
-<!-- ═════════ About 내용 (디자인이 나오면 이 부분만 바꾸면 돼요) ═════════ -->
-<main class="page">
-  <h1 class="page-title">About</h1>
-  <p class="page-sub">소개 페이지를 준비 중입니다.</p>
+<!-- ═════════ 왼쪽 프로젝트 목록 (누르면 Work 페이지에서 그 프로젝트가 열림). Work: 프로젝트 하나 = <a class="w-item"> 한 덩어리 + 오른쪽 <div class="shot"> 하나 (순서를 맞춰야 해요)
+     이미지: images/work 폴더에 project-1.jpg ~ project-10.jpg (목록 순서대로) ═════════ -->
+<main class="work-page about-layout">
+  <nav class="w-list" id="wList">
+    <a class="w-item on" href="/work/#p1" data-i="0">
+      <div class="w-img"><img src="/images/work/project-1.jpg" alt="" onerror="this.onerror=()=>this.remove();this.src='/images/gallery-1.jpg'"></div>
+      <div class="w-text"><h3>have a seat</h3><p>Brand Identity Renewal</p></div>
+      <span class="w-over">have a seat</span>
+    </a>
+    <a class="w-item" href="/work/#p2" data-i="1">
+      <div class="w-img"><img src="/images/work/project-2.jpg" alt="" onerror="this.remove()"></div>
+      <div class="w-text"><h3>뱀보다 두려운 것은.</h3><p>Exhibition Identity</p></div>
+      <span class="w-over">뱀보다 두려운 것은.</span>
+    </a>
+    <a class="w-item" href="/work/#p3" data-i="2">
+      <div class="w-img"><img src="/images/work/project-3.jpg" alt="" onerror="this.onerror=()=>this.remove();this.src='/images/gallery-3.jpg'"></div>
+      <div class="w-text"><h3>PCI : Purity Code Index</h3><p>Communication media industry</p></div>
+      <span class="w-over">PCI : Purity Code Index</span>
+    </a>
+    <a class="w-item" href="/work/#p4" data-i="3">
+      <div class="w-img"><img src="/images/work/project-4.jpg" alt="" onerror="this.remove()"></div>
+      <div class="w-text"><h3>dearus</h3><p>Brand Identity</p></div>
+      <span class="w-over">dearus</span>
+    </a>
+    <a class="w-item" href="/work/#p5" data-i="4">
+      <div class="w-img"><img src="/images/work/project-5.jpg" alt="" onerror="this.onerror=()=>this.remove();this.src='/images/gallery-4.jpg'"></div>
+      <div class="w-text"><h3>inspaze</h3><p>Brand Identity</p></div>
+      <span class="w-over">inspaze</span>
+    </a>
+    <a class="w-item" href="/work/#p6" data-i="5">
+      <div class="w-img"><img src="/images/work/project-6.jpg" alt="" onerror="this.onerror=()=>this.remove();this.src='/images/gallery-2.jpg'"></div>
+      <div class="w-text"><h3>KEKOMI</h3><p>UI Design</p></div>
+      <span class="w-over">KEKOMI</span>
+    </a>
+    <a class="w-item" href="/work/#p7" data-i="6">
+      <div class="w-img"><img src="/images/work/project-7.jpg" alt="" onerror="this.remove()"></div>
+      <div class="w-text"><h3>CHAPTER</h3><p>Brand Identity</p></div>
+      <span class="w-over">CHAPTER</span>
+    </a>
+    <a class="w-item" href="/work/#p8" data-i="7">
+      <div class="w-img"><img src="/images/work/project-8.jpg" alt="" onerror="this.remove()"></div>
+      <div class="w-text"><h3>THE CARBON STUDIO</h3><p>Brand Identity Renewal</p></div>
+      <span class="w-over">THE CARBON STUDIO</span>
+    </a>
+    <a class="w-item" href="/work/#p9" data-i="8">
+      <div class="w-img"><img src="/images/work/project-9.jpg" alt="" onerror="this.remove()"></div>
+      <div class="w-text"><h3>MoGak</h3><p>Brand Identity</p></div>
+      <span class="w-over">MoGak</span>
+    </a>
+    <a class="w-item" href="/work/#p10" data-i="9">
+      <div class="w-img"><img src="/images/work/project-10.jpg" alt="" onerror="this.onerror=()=>this.remove();this.src='/images/gallery-5.jpg'"></div>
+      <div class="w-text"><h3>privion</h3><p>Brand Identity</p></div>
+      <span class="w-over">privion</span>
+    </a>
+  </nav>
+  <!-- ═════════ About 내용: 항목은 <section class="a-row"> 한 덩어리, 안의 내용은 <div class="entry"> 한 덩어리씩 ═════════ -->
+  <div class="a-panel">
+    <section class="a-row">
+      <h2>Contact</h2>
+      <div class="a-body">
+        <div class="entry"><p><a href="tel:+821087499049">+82 10 8749 9049</a></p><p><a href="mailto:s.nninyong@gmail.com">s.nninyong@gmail.com</a></p></div>
+      </div>
+    </section>
+    <section class="a-row">
+      <h2>Awards</h2>
+      <div class="a-body">
+        <div class="entry"><p>Pin Up Concept Design Award</p><p>2026. 05. 16</p><p>Finalist</p></div>
+        <div class="entry"><p>K-Design Concert Award</p><p>2025. 10. 31</p><p>Finalist</p></div>
+        <div class="entry"><p>Gapyeong Baekdun-ri Commercial District Revitalization Project</p><p>2024. 12. 13</p><p>Excellence</p></div>
+        <div class="entry"><p>Korea Package Design Award</p><p>2024. 12. 10</p><p>Gold</p></div>
+      </div>
+    </section>
+    <section class="a-row">
+      <h2>Education</h2>
+      <div class="a-body">
+        <div class="entry"><p>Kyonggi University</p><p>2019. 03 - 2025. 02</p><p>Visual Communication Design / 3-Dimensional Art and Design, BFA</p></div>
+      </div>
+    </section>
+    <section class="a-row">
+      <h2>Experience</h2>
+      <div class="a-body">
+        <div class="entry"><p>NINEWORKS</p><p>2025. 08 - 2026. 07</p><p>Design Team, Brand Designer</p></div>
+      </div>
+    </section>
+    <section class="a-row">
+      <h2>Exhibition</h2>
+      <div class="a-body">
+        <div class="entry"><p>SEORIPUL GALLERY</p><p>2026. 04 - 2026. 06</p><p>Exhibition Identity Design</p></div>
+        <div class="entry"><p>KYUNGSU GALLERY</p><p>2023. 08 - 2023. 09</p><p>‘Emergency Exit’ Exhibition</p></div>
+      </div>
+    </section>
+  </div>
 </main>
 
 <!-- ═════════ 푸터 ═════════ -->
@@ -326,6 +513,17 @@
   /* 모바일 햄버거 메뉴 */
   const header = document.querySelector('.header');
   document.getElementById('menuBtn').addEventListener('click', () => header.classList.toggle('open'));
+
+  /* 왼쪽 목록: 마우스를 올리면 펼쳐지고, 누르면 Work 페이지에서 그 프로젝트가 열림 */
+  const items = [...document.querySelectorAll('.w-item')];
+  const list = document.getElementById('wList');
+  function expand(i) { items.forEach((el, k) => el.classList.toggle('on', k === i)); }
+  let scrolling = false, st;
+  list.addEventListener('scroll', () => { scrolling = true; clearTimeout(st); st = setTimeout(() => scrolling = false, 180); }, { passive: true });
+  if (matchMedia('(hover: hover)').matches) {
+    items.forEach((el, i) => el.addEventListener('mouseenter', () => { if (!scrolling) expand(i); }));
+    list.addEventListener('mouseleave', () => expand(0));
+  }
 </script>
 </body>
 </html>
