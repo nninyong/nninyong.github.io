@@ -733,6 +733,15 @@
   const mq = matchMedia('(max-width: 768px)');
   const applySplit = () => document.body.classList.toggle('split', !mq.matches);
   applySplit(); mq.addEventListener('change', applySplit);
+  /* 푸터까지 내려간 상태에서 위로 스크롤하면 → 안쪽 칸 대신 페이지가 먼저 올라가서 푸터가 따라오지 않음 */
+  addEventListener('wheel', e => {
+    if (matchMedia('(max-width: 768px)').matches) return;          // 모바일은 원래대로
+    if (e.deltaY < 0 && scrollY > 0) {
+      e.preventDefault();
+      const step = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;  // 줄 단위 스크롤 보정
+      scrollBy({ top: step, behavior: 'instant' });
+    }
+  }, { passive: false });
 </script>
 </body>
 </html>
