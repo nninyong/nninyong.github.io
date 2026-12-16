@@ -334,6 +334,15 @@
       .w-text p { font-size: 12px; }
     }
 
+    /* ───────── 프로젝트 상세 (오른쪽) ───────── */
+    .w-view .shot.pj { gap: 6px; }
+    .pj img { display: block; width: 100%; height: auto; border-radius: 6px; background: var(--card); }
+    .pj .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .pj .pair img { aspect-ratio: 1100 / 1122; object-fit: cover; }
+    .pj .txt { display: grid; grid-template-columns: 43% 1fr; padding: 18px 0 24px; }
+    .pj .txt h3 { font-size: 18px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.5; }
+    .pj .txt p { font-size: 13px; line-height: 1.95; letter-spacing: -0.01em; word-break: keep-all; }
+
     /* ───────── 하위 페이지 공통 ───────── */
     .page { min-height: calc(100vh - 200px); padding: calc(var(--header-h) + 80px) var(--pad) 120px; }
     .page-title { font-size: clamp(40px, 5.8vw, 84px); font-weight: 400; letter-spacing: -0.045em; line-height: 1; }
@@ -411,10 +420,24 @@
     </a>
   </nav>
   <div class="w-view" id="wView" aria-hidden="true">
-    <div class="shot on"><img src="/images/work/project-1.jpg" alt="" onerror="this.onerror=()=>this.remove();this.src='/images/gallery-1.jpg'"></div>
-    <div class="shot">
-      <div class="box"><img src="/images/work/project-2.jpg" alt="" onerror="this.remove()"></div>
-      <!-- 이 프로젝트 이미지를 더 보여주려면 여기에 <img src="/images/work/파일이름.jpg" alt=""> 를 추가 -->
+    <!-- ═════════ have a seat 상세: 이미지(img) / 두 장 나란히(pair) / 글(txt)을 원하는 순서로 쌓으면 돼요 ═════════ -->
+    <div class="shot on pj">
+      <img src="/images/work/have-a-seat/01.jpg" alt="have a seat">
+      <div class="txt"><h3>have a seat</h3><p>해버싯(HAVE A SEAT)은 의자를 단순히 몸을 지탱하는 하나의 기능적 가구로만 바라보지 않고, 사람과 공간, 그리고 생활과 시선이 유기적으로 연결되는 가장 기본적인 접점이자 삶이 머무르는 방식으로 재해석했습니다. 이러한 깊이 있는 철학을 바탕으로, 브랜드가 궁극적으로 추구하는 절제되고 정제된 미니멀한 태도와 특유의 감성이 시각적으로 명확히 드러나도록 통합 브랜드 아이덴티티와 디자인 가이드라인을 재정립했습니다.</p></div>
+      <img src="/images/work/have-a-seat/02.jpg" alt="" loading="lazy">
+      <div class="txt"><h3>Brand Identity</h3><p>디자인 전반에서는 실제 가구 소재의 온도와 닮은 차분한 브라운, 베이지, 아이보리, 딥 그레이 톤의 컬러 시스템과 간결한 타이포그래피를 적용해 공간 안에서 과하게 튀지 않고 오래 머무를 수 있는 일관된 톤앤매너를 정돈했습니다. 이를 기반으로 각종 온·오프라인 브랜드 어플리케이션은 물론, 배송 박스와 제품 태그, 안내 카드, 카탈로그 등을 아우르는 전체 패키지 시스템까지 비즈니스 전반에 필요한 모든 시각 요소를 유기적으로 구축했습니다.</p></div>
+      <img src="/images/work/have-a-seat/03.jpg" alt="" loading="lazy">
+      <img src="/images/work/have-a-seat/04.jpg" alt="컬러 시스템" loading="lazy">
+      <img src="/images/work/have-a-seat/05.jpg" alt="" loading="lazy">
+      <div class="pair"><img src="/images/work/have-a-seat/06.jpg" alt="" loading="lazy"><img src="/images/work/have-a-seat/07.jpg" alt="" loading="lazy"></div>
+      <img src="/images/work/have-a-seat/08.jpg" alt="" loading="lazy">
+      <img src="/images/work/have-a-seat/09.jpg" alt="" loading="lazy">
+      <img src="/images/work/have-a-seat/10.jpg" alt="" loading="lazy">
+      <img src="/images/work/have-a-seat/11.jpg" alt="" loading="lazy">
+      <div class="pair"><img src="/images/work/have-a-seat/12.jpg" alt="" loading="lazy"><img src="/images/work/have-a-seat/13.jpg" alt="" loading="lazy"></div>
+      <img src="/images/work/have-a-seat/14.jpg" alt="" loading="lazy">
+      <img src="/images/work/have-a-seat/15.jpg" alt="" loading="lazy">
+      <img src="/images/work/have-a-seat/16.jpg" alt="" loading="lazy">
     </div>
     <div class="shot"><img src="/images/work/project-3.jpg" alt="" onerror="this.onerror=()=>this.remove();this.src='/images/gallery-3.jpg'"></div>
     <div class="shot">
