@@ -667,8 +667,12 @@
     if (canHover) el.addEventListener('mouseenter', () => { if (!scrolling) expand(i); });
     el.addEventListener('click', e => {
       if (el.getAttribute('href') === '#') e.preventDefault();   // 상세 페이지 연결 전엔 이동 안 함
-      expand(i); show(i);                                          // 클릭하면 오른쪽 이미지 변경
-      if (isMobile()) openDetail(i);                               // 모바일은 상세 화면으로
+      if (isMobile()) {                                            // 모바일: 첫 탭은 펼치기만, 펼쳐진 걸 한 번 더 누르면 상세로
+        e.preventDefault();
+        if (!el.classList.contains('on')) { expand(i); return; }
+        show(i); openDetail(i); return;
+      }
+      expand(i); show(i);                                          // PC: 클릭하면 오른쪽 이미지 변경
     });
   });
   /* 모바일: 누르면 목록 대신 상세 화면, 휴대폰 뒤로가기(스와이프)로 목록에 돌아옴 */
